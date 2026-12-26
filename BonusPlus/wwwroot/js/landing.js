@@ -31,9 +31,10 @@
         const inside = document.querySelector('.inside');
         const scene = document.querySelector('.meadow__scene');
 
-        // Буквите падат една след друга при зареждане.
+        // Табелата се спуска на въжетата си, а буквите падат една след друга върху нея.
+        gsap.from('.sign', { y: -260, opacity: 0, duration: .9, ease: 'back.out(1.3)' });
         gsap.from('.meadow__text h1 span', { y: -90, rotate: () => gsap.utils.random(-14, 14), opacity: 0, duration: .8, stagger: .05, ease: 'back.out(1.6)' });
-        gsap.from('.meadow__text p, .meadow__actions', { y: 24, opacity: 0, duration: .7, delay: .55, stagger: .12 });
+        gsap.from('.meadow__text .meadow__actions', { y: 24, opacity: 0, duration: .6, delay: .75 });
 
         // Къде точно на екрана е входът на кошера.
         const entrance = () => {
@@ -66,24 +67,11 @@
         document.querySelectorAll('.meadow__scene .layer').forEach((layer) => {
             timeline.to(layer, { yPercent: (1 - layer.dataset.depth) * -6, duration: 1 }, 0);
         });
-
-        // Слоевете следват мишката: близките повече, далечните по-малко.
-        if (!matchMedia('(hover: hover) and (pointer: fine)').matches) return;
-        const movers = [...document.querySelectorAll('.meadow__scene .layer')].map((layer) => ({
-            depth: Number(layer.dataset.depth),
-            move: gsap.quickTo(layer, 'x', { duration: .9, ease: 'power3' })
-        }));
-        // Кошерът стои на поляната, затова се движи заедно с нея.
-        movers.push({ depth: 1, move: gsap.quickTo('#hero-hive', 'x', { duration: .9, ease: 'power3' }) });
-        document.querySelector('.meadow').addEventListener('pointermove', (e) => {
-            const offset = e.clientX / innerWidth - .5;
-            movers.forEach(({ depth, move }) => move(-offset * depth * 46));
-        });
     }
 
     // Медът се стича надолу, докато се скролва, а пчелите изскачат от прозорците си.
     function initStream() {
-        gsap.from('.stream__honey', { scaleY: 0, ease: 'none', scrollTrigger: { trigger: '.stream__body', start: 'top 70%', end: 'bottom 75%', scrub: 1 } });
+        gsap.from('.stream__honey', { scaleY: 0, ease: 'none', scrollTrigger: { trigger: '.stream__body', start: 'top 95%', end: 'bottom 75%', scrub: 1 } });
         gsap.utils.toArray('.stream__step .portrait img').forEach((bee) => {
             gsap.from(bee, { yPercent: 45, scale: .4, rotate: -14, autoAlpha: 0, duration: .9, ease: 'back.out(1.8)', scrollTrigger: { trigger: bee.parentElement, start: 'top 78%' } });
         });
@@ -141,9 +129,39 @@
         showInputs();
     }
 
+    // ===== Питата: обърнатите килийки се събират в буркана =====
     function initFlipComb() {
-        document.querySelectorAll('.flip').forEach((cell) => cell.addEventListener('click', () => {
-            cell.setAttribute('aria-pressed', cell.getAttribute('aria-pressed') !== 'true');
+        const comb = document.querySelector('.flip-comb');
+        if (!comb) return;
+
+        const cells = [...comb.querySelectorAll('.flip')];
+        const jar = document.querySelector('.deeds .jar');
+        const talk = document.getElementById('deeds-talk');
+        const smoker = document.querySelector('.smoker');
+        const pointValue = Number(comb.dataset.pointValue);
+        const money = new Intl.NumberFormat('bg-BG', { minimumFractionDigits: 2 });
+        const sign = (number) => number > 0 ? '+' : number < 0 ? '−' : '';
+        const showPoints = (points) => `${sign(points)}${Math.abs(points)} ${Math.abs(points) === 1 ? 'точка' : 'точки'}`;
+        const sum = (list) => list.reduce((total, cell) => total + Number(cell.dataset.points), 0);
+        // Бурканът е пълен, когато са обърнати всички плюсове.
+        const full = sum(cells.filter((cell) => cell.dataset.points > 0)) || 1;
+
+        cells.forEach((cell) => cell.addEventListener('click', () => {
+            const flipped = cell.getAttribute('aria-pressed') !== 'true';
+            const points = Number(cell.dataset.points);
+            cell.setAttribute('aria-pressed', flipped);
+
+            const total = sum(cells.filter((c) => c.getAttribute('aria-pressed') === 'true'));
+            const leva = `${sign(total)}${money.format(Math.abs(total * pointValue))} лв.`;
+            jar.style.setProperty('--level', Math.min(Math.max(total / full, 0), 1) * .9);
+            jar.querySelector('.jar__text').textContent = showPoints(total);
+            jar.querySelector('.jar__subtext').textContent = leva;
+            jar.setAttribute('aria-label', `${showPoints(total)}, ${leva}`);
+
+            if (!flipped) talk.textContent = 'Добре, все едно не се е случвало.';
+            else if (points > 0) talk.textContent = `${showPoints(points)}. Медът отива право в буркана.`;
+            else talk.textContent = `${showPoints(points)}. Това вече е пушек!`;
+            smoker.classList.toggle('is-angry', flipped && points < 0);
         }));
     }
 })();

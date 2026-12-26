@@ -3,32 +3,49 @@
 
 .layer { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 100%; }
 
+/* ===== Преходи: всяка секция започва с край, който виси от предишната ===== */
+.edge { position: relative; z-index: 6; }
+.edge::before { content: ""; position: absolute; left: 0; right: 0; top: calc(var(--edge-top, -1px) * var(--scale, 1)); height: calc(var(--edge-height) * var(--scale, 1)); z-index: 3; background: var(--edge) 50% 0 / auto 100% repeat-x; pointer-events: none; }
+.edge--beam { --edge: url("../img/edge-beam.svg"); --edge-height: 136px; --edge-top: -44px; }
+.edge--honey { --edge: url("../img/edge-honey.svg"); --edge-height: 176px; --edge-top: -78px; }
+.edge--comb { --edge: url("../img/edge-comb.svg"); --edge-height: 108px; }
+.edge--hive { --edge: url("../img/edge-hive.svg"); --edge-height: 108px; }
+
 /* ===== 1. Поляната ===== */
 .meadow { position: relative; min-height: 100vh; overflow: clip; background: #FFC023; }
 .meadow__scene { position: absolute; inset: 0; height: 100vh; }
 .meadow__scene .layer[data-depth] { left: -3%; width: 106%; }
 /* Небето е вдигнато, за да изгрява слънцето зад хълмовете и двореца. */
 .meadow__scene .layer--sky { top: -27%; }
-.meadow__hive { position: absolute; left: 0; right: 0; margin-inline: auto; bottom: 4.5vh; width: clamp(200px, 39vh, 440px); height: auto; }
+.meadow__hive { position: absolute; left: 0; right: 0; margin-inline: auto; bottom: 4.5vh; width: clamp(170px, 36vh, 420px); height: auto; }
 .cloud { position: absolute; left: 0; width: clamp(150px, 17vw, 300px); height: auto; animation: cloud-drift 90s linear infinite; }
-.cloud--a { top: 12%; animation-delay: -12s; }
-.cloud--b { top: 5%; scale: .65; animation-duration: 120s; animation-delay: -70s; }
-.cloud--c { top: 41%; scale: .45; animation-duration: 150s; animation-delay: -115s; }
+.cloud--a { top: 24%; animation-delay: -14s; }
+.cloud--b { top: 35%; scale: .6; animation-duration: 130s; animation-delay: -88s; }
+/* Лека мараня пред хълмовете: далечното избледнява и предният план изпъква. */
+.meadow__haze { position: absolute; inset: 0; background: linear-gradient(rgb(255 244 217 / .35) 30%, rgb(255 244 217 / .5) 62%, rgb(255 244 217 / .12)); }
 @keyframes cloud-drift { from { transform: translateX(-60vw); } to { transform: translateX(130vw); } }
 
 .flyer { position: absolute; width: clamp(84px, 10.5vw, 170px); height: auto; animation: hover-bee 5s ease-in-out infinite; }
-.flyer--a { left: 24%; top: 47%; }
-.flyer--b { right: 25%; top: 53%; width: clamp(64px, 7vw, 112px); scale: -1 1; animation-delay: -2s; animation-duration: 6.2s; }
-.flyer--c { left: 37%; top: 74%; width: clamp(40px, 4.2vw, 68px); animation-delay: -3.4s; animation-duration: 4.4s; }
+.flyer--a { left: 30%; top: 56%; width: clamp(84px, 8.4vw, 150px); }
+.flyer--b { right: 29%; top: 52%; width: clamp(64px, 6.4vw, 112px); scale: -1 1; animation-delay: -2s; animation-duration: 6.2s; }
 
-.meadow__text { position: relative; z-index: 2; display: grid; justify-items: center; padding: clamp(4.4rem, 7.2vh, 7rem) 1.25rem 0; text-align: center; }
+.meadow__text { position: relative; z-index: 2; display: grid; justify-items: center; padding: clamp(1.4rem, 5vh, 4rem) 1.25rem 0; text-align: center; }
 /* Буквите са като от мед: дебел кафяв контур, а вторият слой отгоре носи блясъка. */
-.meadow__text h1 { font-size: clamp(2.9rem, min(11vw, 21vh), 11rem); line-height: 1.12; padding-bottom: .24em; white-space: nowrap; letter-spacing: .015em; }
+.meadow__text h1 { position: relative; z-index: 1; font-size: clamp(2.8rem, min(3rem + 3.6vw, 14.5vh), 8.5rem); line-height: 1.12; white-space: nowrap; letter-spacing: .015em; }
 .meadow__text h1 span { position: relative; display: inline-block; color: var(--ink); -webkit-text-stroke: .15em var(--ink); paint-order: stroke fill; text-shadow: 0 .05em 0 var(--ink), 0 .09em 0 var(--ink); }
 .meadow__text h1 span::after { content: attr(data-letter); position: absolute; inset: 0; -webkit-text-stroke: 0; text-shadow: none; color: transparent; background: linear-gradient(#FFF0B0 0 41%, var(--honey) 41% 66%, var(--amber) 66%); -webkit-background-clip: text; background-clip: text; }
-.meadow__text p { max-width: 38ch; margin: 0 0 .9rem; font-size: clamp(1.15rem, 1rem + .7vw, 1.5rem); line-height: 1.32; font-weight: 750; }
+/* Дървена табела на две въжета: текстът винаги е върху плътен фон, каквото и да има зад него. */
+.sign { position: relative; width: min(100%, 43rem); margin-top: -1.1rem; padding: 2.9rem clamp(1.6rem, 3vw, 2.6rem) 3.4rem; border: 4px solid var(--ink); border-radius: 26px 22px 28px 20px; color: var(--wax);
+    background: #5E3115; box-shadow: inset 0 9px 0 #A9602E, inset 0 0 0 14px var(--wood), inset 0 0 0 18px var(--ink), 0 7px 0 var(--ink); }
+.sign::before, .sign::after { content: ""; position: absolute; bottom: 100%; width: 16px; height: 60vh; border: solid var(--ink); border-width: 0 3px; background: repeating-linear-gradient(-32deg, #E2B878 0 8px, #B98545 8px 12px); }
+.sign::before { left: 9%; }
+.sign::after { right: 9%; }
+.sign p { margin: .45rem 0 0; font-size: clamp(1.1rem, 1rem + .4vw, 1.35rem); line-height: 1.32; font-weight: 600; text-wrap: balance; }
+.sign .sign__lead { margin: 0; font: 400 clamp(1.15rem, .9rem + .75vw, 1.6rem)/1.25 var(--font-display); color: var(--honey-light); text-wrap: balance; }
+.meadow__text .meadow__actions { position: relative; margin-top: -1.9rem; }
 .meadow__actions { display: flex; flex-wrap: wrap; justify-content: center; gap: .9rem; }
 .meadow__actions .btn-honey, .meadow__actions .btn-wax { min-height: 58px; padding-inline: 1.7rem; font-size: 1.25rem; }
+.meadow__actions--pair { display: grid; grid-template-columns: repeat(2, minmax(0, 13rem)); }
 
 /* Вътрешността на кошера. Без анимация стои като отделна секция под поляната. */
 .inside { position: relative; margin-top: 52vh; min-height: 80vh; display: grid; place-items: center; background: var(--hive); overflow: clip; }
@@ -43,7 +60,7 @@
 }
 
 /* ===== 2. Центрофугата ===== */
-.extractor { display: grid; grid-template-columns: minmax(0, 500px) minmax(0, 580px); gap: 2rem clamp(2rem, 6vw, 6rem); align-items: center; justify-content: center; max-width: 1280px; margin: auto; padding: clamp(4rem, 12vh, 8rem) clamp(1rem, 4vw, 3rem); }
+.extractor { display: grid; grid-template-columns: minmax(0, 460px) minmax(0, 580px); gap: 2rem clamp(2rem, 6vw, 6rem); align-items: center; justify-content: center; padding: clamp(8rem, 16vh, 10rem) clamp(1rem, 4vw, 3rem) clamp(8rem, 18vh, 10rem); }
 /* Кранът на рисунката е на 42% от ширината и на 81% от височината ѝ. */
 .extractor__art { position: relative; container-type: inline-size; }
 .extractor__art::before { content: ""; position: absolute; left: 41.4%; top: -2cqw; width: 88cqw; aspect-ratio: 400 / 462; translate: -50% 0; background: url("../img/window-teal.svg") center / 100% 100%; }
@@ -70,12 +87,19 @@ input[type="range"]:focus-visible { outline-offset: 0; border-radius: 6px; }
 .extractor__result strong { font: 400 clamp(1.8rem, 1.4rem + 1.6vw, 2.6rem)/1.1 var(--font-display); font-variant-numeric: tabular-nums; }
 
 /* ===== 3. Питата с видовете събития ===== */
-.deeds { display: grid; grid-template-columns: minmax(0, 420px) minmax(0, 700px); justify-content: center; gap: 2.5rem clamp(2rem, 6vw, 5rem); align-items: center; padding: clamp(3rem, 9vh, 6rem) clamp(1rem, 4vw, 3rem); color: var(--wax); overflow-x: clip; }
-.deeds h2 { font-size: clamp(1.9rem, 1.2rem + 1.9vw, 2.8rem); }
-.stream h2 { font-size: clamp(1.9rem, 1.3rem + 2.7vw, 3.4rem); }
-.deeds p { margin: 1rem 0 0; font-size: 1.2rem; max-width: 34ch; }
+.deeds { display: grid; grid-template-columns: minmax(0, 27fr) minmax(0, 76fr) minmax(0, 24fr); justify-content: center; gap: 1.75rem clamp(1.5rem, 4.5vw, 5rem); align-items: end; padding: clamp(8.5rem, 16vh, 10.5rem) max(clamp(1rem, 4vw, 3rem), 50% - 715px) clamp(3.5rem, 8vh, 6rem); background: #FFDF9F url("../img/comb-wax.svg") 50% 0 / 104px 180px; color: var(--ink); }
+.deeds__head { grid-column: 1 / -1; text-align: center; }
+.deeds h2, .stream h2 { font-size: clamp(1.9rem, 1.3rem + 2.7vw, 3.4rem); }
+.deeds__head p { margin: .9rem auto 0; max-width: 56ch; font-size: 1.25rem; font-weight: 600; }
+.deeds__jar { text-align: center; }
+.deeds__jar p { margin: 1rem auto 0; max-width: 18ch; font: 700 1.2rem/1.25 var(--font-label); }
+.deeds .jar__text { font-size: 27px; }
+.deeds .jar__subtext { font-size: 17px; }
+/* Репликата на пушалката. */
+.bubble { position: relative; display: grid; place-items: center; min-height: 6.4rem; margin: 0 0 3.4rem; padding: .8rem 1rem; border: var(--line); border-radius: 22px 20px 24px 18px; background: var(--wax-light); box-shadow: 0 5px 0 var(--ink); font: 700 1.4rem/1.2 var(--font-label); text-align: center; text-wrap: balance; }
+.bubble::after { content: ""; position: absolute; left: 42%; top: calc(100% - 11px); width: 28px; height: 28px; border: solid var(--ink); border-width: 0 3px 3px 0; background: linear-gradient(135deg, transparent 50%, var(--wax-light) 50%); transform: rotate(45deg); }
 /* 7 половинки на ред: вторият ред започва половин килийка по-навътре. */
-.flip-comb { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 0 6px; list-style: none; margin: 0; padding: 0 0 7%; }
+.flip-comb { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 0 6px; list-style: none; margin: 0; padding: 0 0 5%; }
 .flip-comb li { grid-column: span 2; margin-bottom: -13%; aspect-ratio: 1 / 1.1547; perspective: 900px; }
 .flip-comb li:nth-child(6n + 4) { grid-column: 2 / span 2; }
 .flip { position: relative; width: 100%; height: 100%; padding: 0; border: 0; background: none; color: var(--ink); cursor: pointer; transform-style: preserve-3d; transition: transform .7s var(--ease); }
@@ -83,22 +107,27 @@ input[type="range"]:focus-visible { outline-offset: 0; border-radius: 6px; }
 .flip[aria-pressed="true"] { transform: rotateY(180deg); }
 .flip:focus-visible { outline: none; }
 .flip:focus-visible .flip__front, .flip:focus-visible .flip__back { background-image: url("../img/hex-wax.svg"); }
-.flip__front, .flip__back { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 15%; background: url("../img/hex-amber.svg") center / 100% 100%; backface-visibility: hidden; font: 700 clamp(.98rem, .8rem + .55vw, 1.3rem)/1.15 var(--font-label); text-align: center; }
+.flip__front, .flip__back { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .3rem; padding: 15%; background: url("../img/hex-amber.svg") center / 100% 100%; backface-visibility: hidden; font: 700 clamp(.98rem, .8rem + .55vw, 1.3rem)/1.15 var(--font-label); text-align: center; }
 .flip-comb li:nth-child(odd) .flip__front { background-image: url("../img/hex-honey.svg"); }
+.flip__front .icon { width: 1.9em; height: 1.9em; }
 .flip__back { background-image: url("../img/hex-wax.svg"); transform: rotateY(180deg); }
 .flip__back b { font: 400 clamp(2.2rem, 4.6vw, 4rem)/1 var(--font-display); }
 .flip--smoke .flip__back { background-image: url("../img/hex-smoke.svg"); }
 .flip--smoke .flip__back b { color: var(--poppy-dark); }
 /* Пушалката пази питата; кълбата излизат от фунията ѝ. */
-.smoker { position: relative; width: clamp(180px, 20vw, 270px); margin: 6.5rem auto 0; }
+.smoker { position: relative; width: min(100%, 235px); margin: 0 auto; }
 .smoker img { display: block; width: 100%; height: auto; }
 .smoker i { position: absolute; left: 80%; top: -4%; width: 17%; aspect-ratio: 1; border: 4px solid var(--ink); border-radius: 50%; background: radial-gradient(circle at 34% 30%, #fff 0 24%, transparent 26%), #D8CDBF; opacity: 0; animation: puff 4.5s ease-out infinite; }
 .smoker i:nth-of-type(2) { animation-delay: 1.5s; }
 .smoker i:nth-of-type(3) { animation-delay: 3s; }
-@keyframes puff { 0% { opacity: 0; transform: scale(.3); } 12% { opacity: 1; } 65% { opacity: 1; } 100% { opacity: 0; transform: translate(150%, -170%) scale(1.7); } }
+.smoker.is-angry i { animation-duration: 1.5s; }
+.smoker.is-angry i:nth-of-type(2) { animation-delay: .5s; }
+.smoker.is-angry i:nth-of-type(3) { animation-delay: 1s; }
+.smoker.is-angry img { animation: drum-shake .5s linear 2; }
+@keyframes puff { 0% { opacity: 0; transform: scale(.3); } 12% { opacity: 1; } 65% { opacity: 1; } 100% { opacity: 0; transform: translate(110%, -110%) scale(1.6); } }
 
 /* ===== 4. Пътят на меда ===== */
-.stream { max-width: 1180px; margin: auto; padding: clamp(3rem, 9vh, 6rem) clamp(1rem, 4vw, 3rem) 9rem; color: var(--wax); }
+.stream { padding: 11rem max(clamp(1rem, 4vw, 3rem), 50% - 560px) 7rem; color: var(--wax); }
 .stream h2 { text-align: center; margin-bottom: 3rem; }
 .stream__body { position: relative; display: grid; gap: 5.5rem; padding-top: 2rem; }
 .stream__honey { position: absolute; left: calc(50% - 15px); top: 0; bottom: -3rem; width: 30px; border: solid var(--ink); border-width: 0 4px 4px; border-radius: 0 0 18px 18px; background: linear-gradient(90deg, var(--honey-light) 24%, var(--honey) 24% 70%, var(--amber) 70%); transform-origin: 50% 0; }
@@ -111,12 +140,12 @@ input[type="range"]:focus-visible { outline-offset: 0; border-radius: 6px; }
 .stream__step p { margin: .7rem 0 .25rem; }
 
 /* ===== 5. Нощта ===== */
-.night { position: relative; min-height: 112vh; overflow: clip; background: linear-gradient(var(--hive), var(--night) 26%, var(--night-low) 78%); color: var(--wax); display: flex; flex-direction: column; }
-.night__text { position: relative; z-index: 2; margin: 15vh auto 0; padding: 0 1.25rem; text-align: center; }
+.night { position: relative; min-height: 124vh; overflow: clip; background: linear-gradient(var(--night) 20%, var(--night-low) 78%); color: var(--wax); display: flex; flex-direction: column; }
+.night__text { position: relative; z-index: 2; margin: 29vh auto 0; padding: 0 1.25rem; text-align: center; }
 .night__text h2 { font-size: clamp(2.2rem, min(6.4vw, 11vh), 6.4rem); max-width: 14ch; margin: 0 auto 1.8rem; line-height: 1.06; }
-.night__moon { position: absolute; right: 7%; top: 9%; width: clamp(64px, 8vw, 130px); aspect-ratio: 1; border: 5px solid var(--ink); border-radius: 50%; background: radial-gradient(circle at 32% 66%, #FFD98A 0 11%, transparent 12%), radial-gradient(circle at 62% 38%, #FFD98A 0 8%, transparent 9%), radial-gradient(circle at 42% 40%, var(--wax) 0 62%, #FFD98A 63%); }
+.night__moon { position: absolute; right: 2%; top: 22%; width: clamp(64px, 8vw, 130px); aspect-ratio: 1; border: 5px solid var(--ink); border-radius: 50%; background: radial-gradient(circle at 32% 66%, #FFD98A 0 11%, transparent 12%), radial-gradient(circle at 62% 38%, #FFD98A 0 8%, transparent 9%), radial-gradient(circle at 42% 40%, var(--wax) 0 62%, #FFD98A 63%); }
 /* Спящата пчела е провесена в ниското между двете кули. */
-.night__sleeper { position: absolute; left: 0; right: 0; bottom: 13vh; margin-inline: auto; width: clamp(150px, 27vh, 280px); height: auto; transform-origin: 50% 0; animation: sway 6s ease-in-out infinite; }
+.night__sleeper { position: absolute; left: 0; right: 0; bottom: 11vh; margin-inline: auto; width: clamp(190px, 35vh, 380px); height: auto; transform-origin: 50% 0; animation: sway 6s ease-in-out infinite; }
 @keyframes sway { 0%, 100% { transform: rotate(-3deg); } 50% { transform: rotate(3deg); } }
 .night__stars i, .night__flies i { position: absolute; left: var(--x); top: var(--y); width: var(--s); height: var(--s); border-radius: 50%; background: var(--wax); animation: twinkle var(--d) ease-in-out var(--delay) infinite; }
 .night__flies { position: absolute; inset: 45% 0 0; z-index: 1; }
@@ -128,25 +157,26 @@ input[type="range"]:focus-visible { outline-offset: 0; border-radius: 6px; }
 
 /* ===== Таблет и телефон ===== */
 @media (max-width: 991.98px) {
-    .extractor, .deeds { grid-template-columns: minmax(0, 640px); justify-content: center; }
+    .extractor { grid-template-columns: minmax(0, 640px); justify-content: center; }
     .extractor > .label-card { order: -1; }
     .extractor__art { width: min(100%, 440px); margin: 1rem auto 0; }
-    .deeds__text { display: grid; grid-template-columns: 1fr auto; gap: 0 1.5rem; }
-    .deeds__text .smoker { grid-area: 1 / 2 / 3 / 3; width: 130px; margin: 2.5rem 0 0; }
+    .meadow__text { padding-top: 5rem; }
+    .meadow__text h1 { font-size: min(12vw, 6rem); }
+    .deeds { grid-template-columns: repeat(2, minmax(0, 310px)); }
+    .deeds .flip-comb { grid-area: 2 / 1 / 3 / -1; }
 }
 @media (max-width: 767.98px) {
-    .meadow__text { padding-top: 6rem; }
     /* На тесен екран слоевете са по-ниски, за да се виждат кулите отстрани. */
     .meadow__scene .layer--near { top: auto; bottom: 0; height: 66%; }
     .meadow__scene .layer--front { top: auto; bottom: 0; height: 47%; }
     .meadow__hive { width: min(62vw, 34vh); }
     .flyer--a { left: 3%; top: 55%; width: 100px; }
     .flyer--b { right: 4%; top: 49%; }
-    .flyer--c { display: none; }
-    .cloud--a { top: 38%; }
-    .cloud--c { top: 46%; }
+    .cloud--a { top: 42%; }
+    .cloud--b { top: 48%; }
     .night .layer { top: auto; bottom: 0; height: 58%; }
-    .extractor, .deeds { padding-block: 3rem; }
+    .edge { --scale: .75; }
+    .bubble { min-height: 7.6rem; font-size: 1.12rem; }
     .flip-comb { grid-template-columns: repeat(5, minmax(0, 1fr)); padding-bottom: 12%; }
     .flip-comb li:nth-child(6n + 4) { grid-column: span 2; }
     .flip-comb li:nth-child(4n + 3) { grid-column: 2 / span 2; }
@@ -156,7 +186,6 @@ input[type="range"]:focus-visible { outline-offset: 0; border-radius: 6px; }
     .stream__honey { left: 0; width: 20px; border-width: 0 3px 3px; }
     .stream__step { grid-template-columns: minmax(0, 1fr); gap: 1rem; }
     .stream__step .portrait, .stream__step:nth-of-type(even) .portrait { --size: 190px; order: 0; justify-self: start; }
-    .night__text { margin-top: 14vh; }
-    .night__moon { top: 33%; right: 10%; }
+    .night__moon { top: 41%; right: 8%; }
     .night__sleeper { bottom: 11vh; }
 }

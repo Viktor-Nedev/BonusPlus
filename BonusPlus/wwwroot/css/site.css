@@ -103,6 +103,9 @@ a:hover { color: var(--poppy-dark); }
 .guest-bar { position: absolute; inset: 0 0 auto; z-index: 30; display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 1rem clamp(1rem, 4vw, 3rem); }
 .guest-bar nav { display: flex; gap: .85rem; align-items: center; }
 .guest-bar--dark .brand { color: var(--ink); }
+/* В началната страница името е голямо заглавие, затова не се повтаря горе. */
+.guest-bar--home { justify-content: flex-end; }
+.guest-bar--home .brand { display: none; }
 
 /* ===== Съобщения ===== */
 .notice { display: flex; align-items: center; gap: .7rem; margin: 0 0 1.25rem; padding: .75rem 1.1rem; background: var(--wax); border: var(--line); border-left: 16px solid var(--green); border-radius: 18px; color: var(--ink); font-weight: 700; animation: notice-in .5s var(--ease); }

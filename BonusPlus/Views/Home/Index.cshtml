@@ -1,7 +1,9 @@
+@using System.Globalization
+@using BonusPlus.Services
 @model List<EventType>
 @{
     ViewData["Title"] = "Ясни бонуси за добра работа";
-    ViewData["GuestBarClass"] = "guest-bar--dark";
+    ViewData["GuestBarClass"] = "guest-bar--home";
 }
 
 @section Styles {
@@ -14,19 +16,21 @@
         <img class="layer layer--sky" data-depth="0" src="~/img/sky.webp" alt="" />
         <img class="cloud cloud--a" src="~/img/cloud.webp" alt="" width="760" height="335" />
         <img class="cloud cloud--b" src="~/img/cloud.webp" alt="" width="760" height="335" />
-        <img class="cloud cloud--c" src="~/img/cloud.webp" alt="" width="760" height="335" />
         <img class="layer" data-depth="0.25" src="~/img/hills-far.webp" alt="" />
         <img class="layer layer--near" data-depth="0.5" src="~/img/hills-near.webp" alt="" />
+        <span class="meadow__haze"></span>
         <img class="layer layer--front" data-depth="1" src="~/img/meadow-hives.webp" alt="" />
         <img class="meadow__hive" id="hero-hive" src="~/img/skep-hive.webp" alt="" width="1214" height="1400" />
         <img class="flyer flyer--a" src="~/img/bee-worker.webp" alt="" width="900" height="790" />
         <img class="flyer flyer--b" src="~/img/bee-worker.webp" alt="" width="900" height="790" />
-        <img class="flyer flyer--c" src="~/img/bee-worker.webp" alt="" width="900" height="790" />
     </div>
 
     <div class="meadow__text">
         <h1 aria-label="БонусПлюс">@foreach (char letter in "БонусПлюс") {<span aria-hidden="true" data-letter="@letter">@letter</span>}</h1>
-        <p>Всяка добра постъпка е капка мед. В края на годината бурканът показва точно колко е бонусът и защо.</p>
+        <div class="sign on-dark">
+            <p class="sign__lead">Всяка добра постъпка е капка мед.</p>
+            <p>В края на годината бурканът показва колко е бонусът и защо.</p>
+        </div>
         <div class="meadow__actions">
             <a class="btn-honey" href="#extractor">Изчислете примерен бонус</a>
         </div>
@@ -39,7 +43,7 @@
 </section>
 
 @* ===== 2. Центрофугата: калкулатор със същата формула като в системата ===== *@
-<section class="extractor" id="extractor">
+<section class="extractor edge edge--beam" id="extractor">
     <div class="extractor__art">
         @* Анимираният вариант се зарежда само ако потребителят не е изключил движението. *@
         <picture>
@@ -84,31 +88,38 @@
 @* ===== 3. Питата: истинските видове събития от базата ===== *@
 @if (Model.Count > 0)
 {
-    <section class="deeds">
-        <div class="deeds__text">
+    <section class="deeds edge edge--honey">
+        <div class="deeds__head">
             <h2>Коя постъпка колко мед носи?</h2>
-            <p>Обърнете килийките. Плюсовете пълнят питата, а минусите оставят само пушек.</p>
+            <p>Обърнете килийките, които биха ви се случили за една година, и вижте какво ще се събере в буркана.</p>
+        </div>
+        <div class="deeds__guard">
+            <p class="bubble" id="deeds-talk" aria-live="polite">Избирайте внимателно. Минусите стават на пушек.</p>
             <div class="smoker" aria-hidden="true">
                 <img src="~/img/smoker.webp" alt="" width="600" height="900" loading="lazy" />
                 <i></i><i></i><i></i>
             </div>
         </div>
-        <ul class="flip-comb">
+        <ul class="flip-comb" data-point-value="@BonusCalculator.PointValue.ToString(CultureInfo.InvariantCulture)">
             @foreach (var eventType in Model)
             {
                 <li>
-                    <button type="button" class="flip @(eventType.Points < 0 ? "flip--smoke" : "")" aria-pressed="false" aria-label="@eventType.Name: @(eventType.Points > 0 ? "+" : "")@eventType.Points точки">
-                        <span class="flip__front" aria-hidden="true">@eventType.Name</span>
+                    <button type="button" class="flip @(eventType.Points < 0 ? "flip--smoke" : "")" data-points="@eventType.Points" aria-pressed="false" aria-label="@eventType.Name: @(eventType.Points > 0 ? "+" : "")@eventType.Points точки">
+                        <span class="flip__front" aria-hidden="true"><svg class="icon"><use href="/img/icons.svg#drop"></use></svg>@eventType.Name</span>
                         <span class="flip__back" aria-hidden="true"><b>@(eventType.Points > 0 ? $"+{eventType.Points}" : $"−{-eventType.Points}")</b>точки</span>
                     </button>
                 </li>
             }
         </ul>
+        <div class="deeds__jar">
+            <partial name="_Jar" model="@(new JarViewModel { Id = "deeds", Text = "0 точки", SubText = 0m.ToLeva() })" />
+            <p>Всяка точка променя бонуса с @BonusCalculator.PointValue.ToLeva()</p>
+        </div>
     </section>
 }
 
 @* ===== 4. Пътят на меда: кой какво прави ===== *@
-<section class="stream">
+<section class="stream edge edge--comb">
     <h2>Пътят на меда</h2>
     <div class="stream__body">
         <span class="stream__honey" aria-hidden="true"></span>
@@ -137,7 +148,7 @@
 </section>
 
 @* ===== 5. Финал: нощ над поляната ===== *@
-<footer class="night on-dark">
+<footer class="night on-dark edge edge--hive">
     <div class="night__stars" aria-hidden="true"></div>
     <span class="night__moon" aria-hidden="true"></span>
     <img class="layer" src="~/img/night-meadow.webp" alt="" loading="lazy" />
@@ -145,7 +156,7 @@
     <div class="night__flies" aria-hidden="true"></div>
     <div class="night__text">
         <h2>Вашият буркан вече се пълни</h2>
-        <div class="meadow__actions">
+        <div class="meadow__actions meadow__actions--pair">
             <a class="btn-honey" asp-area="Identity" asp-page="/Account/Login">Вход</a>
             <a class="btn-wax" asp-area="Identity" asp-page="/Account/Register">Регистрация</a>
         </div>
