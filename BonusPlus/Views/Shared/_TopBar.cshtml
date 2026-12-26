@@ -9,7 +9,7 @@
         <svg class="icon" aria-hidden="true"><use href="/img/icons.svg#menu"></use></svg>Меню
     </button>
     <a class="topbar__who" asp-area="" asp-controller="Profile" asp-action="Index">
-        <svg class="icon" aria-hidden="true"><use href="/img/icons.svg#user"></use></svg>
+        <span class="avatar"><img src="/img/@(RoleNames.GetBee(role))-face.webp" alt="" width="120" height="120" /></span>
         <span>@user?.FullName<small>@role, @user?.Department.GetDisplayName()</small></span>
     </a>
     <form asp-area="Identity" asp-page="/Account/Logout" method="post">

@@ -11,5 +11,13 @@ namespace BonusPlus.Common.Constants
         public const string AdministratorOrManager = Administrator + "," + Manager;
 
         public static readonly string[] All = { Administrator, Manager, Employee };
+
+        // Коя пчела от илюстрациите показва ролята (файловете са в wwwroot/img).
+        public static string GetBee(string role) => role switch
+        {
+            Administrator => "queen-bee",
+            Manager => "bee-manager",
+            _ => "bee-worker"
+        };
     }
 }

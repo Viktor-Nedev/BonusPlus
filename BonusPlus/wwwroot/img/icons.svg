@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg">
   <defs>
-    <style>symbol{fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}</style>
+    <style>symbol{fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}</style>
   </defs>
   <symbol id="home" viewBox="0 0 24 24"><path d="M12 2.500 20.500 7.300v9.400L12 21.500l-8.500-4.800V7.300z"/><path d="M9 19.500V14a3 3 0 0 1 6 0v5.500"/></symbol>
   <symbol id="drop" viewBox="0 0 24 24"><path d="M12 2.500c4 5.200 6.500 8.600 6.500 12a6.500 6.500 0 0 1-13 0c0-3.400 2.500-6.800 6.500-12z"/><path d="M9 15a3 3 0 0 0 3 3"/></symbol>

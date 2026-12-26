@@ -4,20 +4,29 @@
     <defs>
         <clipPath id="clip-@Model.Id"><path d="M50 46h100c0 16 32 18 32 46v124c0 14-8 22-22 22H40c-14 0-22-8-22-22V92c0-28 32-30 32-46z" /></clipPath>
     </defs>
-    <path class="jar__halo" d="M42 10h116a5 5 0 0 1 5 5v26a5 5 0 0 1-5 5h-8c0 16 32 18 32 46v124c0 14-8 22-22 22H40c-14 0-22-8-22-22V92c0-28 32-30 32-46h-8a5 5 0 0 1-5-5V15a5 5 0 0 1 5-5z" />
+    <path class="jar__halo" d="M50 46h100c0 16 32 18 32 46v124c0 14-8 22-22 22H40c-14 0-22-8-22-22V92c0-28 32-30 32-46zM45 34h110v14H45z" />
     <path class="jar__glass" d="M50 46h100c0 16 32 18 32 46v124c0 14-8 22-22 22H40c-14 0-22-8-22-22V92c0-28 32-30 32-46z" />
     <g clip-path="url(#clip-@Model.Id)">
+        <path class="jar__glass-shade" d="M150 40c4 30 14 40 14 70v140h30V40z" />
         <g class="jar__honey">
+            <path class="jar__wave jar__wave--back" d="M-100 65q12.500-8 25 0t25 0 25 0 25 0 25 0 25 0 25 0 25 0 25 0 25 0 25 0 25 0v180h-300z" />
             <path class="jar__wave" d="M-100 72q12.500-8 25 0t25 0 25 0 25 0 25 0 25 0 25 0 25 0 25 0 25 0 25 0 25 0v180h-300z" />
-            <path class="jar__marks" d="M30 100q3 22 0 44q-3-22 0-44zM38 88q2 12 0 24q-2-12 0-24zM166 130q4 34 0 68q-4-34 0-68zM156 160q3 24 0 48q-3-24 0-48zM172 190q3 16 0 32q-3-16 0-32z" />
+            <path class="jar__shade" d="M160 90q14 4 32-3v160h-62c26-34 34-90 30-157z" />
+            <g class="jar__bubbles"><circle cx="52" cy="108" r="6" /><circle cx="130" cy="100" r="4" /><circle cx="118" cy="122" r="7" /><circle cx="44" cy="216" r="5" /><circle cx="104" cy="221" r="4" /></g>
         </g>
-        <path class="jar__shine" d="M30 100c0-16 14-18 22-30-4 18-14 24-14 44v80c0 8-8 8-8 0z" />
     </g>
     <path class="jar__line" d="M50 46h100c0 16 32 18 32 46v124c0 14-8 22-22 22H40c-14 0-22-8-22-22V92c0-28 32-30 32-46z" />
-    <path class="jar__lid" d="M42 10h116a5 5 0 0 1 5 5v26a5 5 0 0 1-5 5H42a5 5 0 0 1-5-5V15a5 5 0 0 1 5-5z" />
-    <path class="jar__grooves" d="M52 16v24M66 16v24M80 16v24M94 16v24M108 16v24M122 16v24M136 16v24M150 16v24" />
-    <path class="jar__label" d="M34 140h132v62H34z" />
-    <path class="jar__label-line" d="M39 145h122v52H39z" />
+    <path class="jar__shine" d="M33 124V99c0-9 4-14 9-19M33 143v1" />
+    <rect class="jar__rim" x="42" y="33" width="116" height="16" rx="8" />
+    <g class="jar__top">
+        <rect class="jar__halo" x="35" y="6" width="130" height="40" rx="11" />
+        <rect class="jar__lid" x="35" y="6" width="130" height="40" rx="11" />
+        <path class="jar__lid-shade" d="M35 29h130v6a11 11 0 0 1-11 11H46a11 11 0 0 1-11-11z" />
+        <path class="jar__lid-shine" d="M49 17h34M96 17h2" />
+        <rect class="jar__line" x="35" y="6" width="130" height="40" rx="11" />
+    </g>
+    <rect class="jar__label" x="28" y="140" width="144" height="64" rx="12" />
+    <path class="jar__label-line" d="M32 194h136a8 8 0 0 1-8 7.500H40a8 8 0 0 1-8-7.500z" />
     <text class="jar__text" x="100" y="@(Model.SubText == null ? 179 : 170)">@Model.Text</text>
     @if (Model.SubText != null)
     {

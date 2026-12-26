@@ -3,10 +3,14 @@
     ViewData["Title"] = "Начало";
     bool isAdministrator = User.IsInRole(RoleNames.Administrator);
     bool isEmployee = User.IsInRole(RoleNames.Employee);
+    string bee = RoleNames.GetBee(isAdministrator ? RoleNames.Administrator : isEmployee ? RoleNames.Employee : RoleNames.Manager);
 }
 
 <div class="page-head on-dark">
-    <h1>Здравейте, @Model.FirstName!</h1>
+    <div class="hello">
+        <div class="portrait @(isAdministrator ? "" : isEmployee ? "portrait--poppy portrait--wide" : "portrait--green")" aria-hidden="true"><img src="/img/@(bee).webp" alt="" /></div>
+        <h1>Здравейте, @Model.FirstName!</h1>
+    </div>
     @if (!isEmployee)
     {
         <div class="page-head__actions">

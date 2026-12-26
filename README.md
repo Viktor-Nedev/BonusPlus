@@ -10,6 +10,10 @@
 |---|---|
 | ![Бонусът със сметката стъпка по стъпка](docs/images/bonus-detaili.jpg) | ![Бонуси по отдели и класация](docs/images/spravki.jpg) |
 
+Центрофугата в началната страница показва как работи формулата, преди човек да е влязъл в системата:
+
+![Центрофугата с примерен бонус](docs/images/centrofuga.jpg)
+
 ## Какво може
 
 | | Администратор | Мениджър | Служител |
@@ -108,4 +112,5 @@ Unit тестовете проверяват формулата, включит�
 - [Bootstrap](https://getbootstrap.com/), [jQuery](https://jquery.com/) и [jQuery Validation](https://jqueryvalidation.org/): лиценз MIT
 - [GSAP](https://gsap.com/): безплатен стандартен лиценз; [Lenis](https://github.com/darkroomengineering/lenis): лиценз MIT
 - Шрифтове Dela Gothic One, Sofia Sans и Sofia Sans Condensed от [Google Fonts](https://fonts.google.com/): лиценз SIL Open Font License
-- Илюстрации: SVG изображения, направени специално за този проект
+- Илюстрации (герои, поляни, кошери, центрофуга, пушилка): генерирани с [Gemini](https://gemini.google.com/) специално за този проект; пълният списък е в [техническата документация](docs/tehnicheska-dokumentacia.md#изображения)
+- Бурканите, килийките и иконите са рисувани като SVG за проекта

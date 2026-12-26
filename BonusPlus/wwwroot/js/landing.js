@@ -38,7 +38,7 @@
         // Къде точно на екрана е входът на кошера.
         const entrance = () => {
             const hive = document.getElementById('hero-hive');
-            return { x: hive.offsetLeft, y: hive.offsetTop + hive.offsetHeight * .67 };
+            return { x: hive.offsetLeft + hive.offsetWidth / 2, y: hive.offsetTop + hive.offsetHeight * .77 };
         };
         const placeEntrance = () => {
             const { x, y } = entrance();
@@ -64,7 +64,7 @@
             .to({}, { duration: .25 });
 
         document.querySelectorAll('.meadow__scene .layer').forEach((layer) => {
-            timeline.to(layer, { yPercent: layer.dataset.depth * 7, duration: 1 }, 0);
+            timeline.to(layer, { yPercent: (1 - layer.dataset.depth) * -6, duration: 1 }, 0);
         });
 
         // Слоевете следват мишката: близките повече, далечните по-малко.
@@ -73,17 +73,19 @@
             depth: Number(layer.dataset.depth),
             move: gsap.quickTo(layer, 'x', { duration: .9, ease: 'power3' })
         }));
+        // Кошерът стои на поляната, затова се движи заедно с нея.
+        movers.push({ depth: 1, move: gsap.quickTo('#hero-hive', 'x', { duration: .9, ease: 'power3' }) });
         document.querySelector('.meadow').addEventListener('pointermove', (e) => {
             const offset = e.clientX / innerWidth - .5;
             movers.forEach(({ depth, move }) => move(-offset * depth * 46));
         });
     }
 
-    // Медът се стича надолу, докато се скролва, а пчелите долитат отстрани.
+    // Медът се стича надолу, докато се скролва, а пчелите изскачат от прозорците си.
     function initStream() {
         gsap.from('.stream__honey', { scaleY: 0, ease: 'none', scrollTrigger: { trigger: '.stream__body', start: 'top 70%', end: 'bottom 75%', scrub: 1 } });
-        gsap.utils.toArray('.stream__step img').forEach((bee, i) => {
-            gsap.from(bee, { x: i % 2 ? 160 : -160, rotate: i % 2 ? 12 : -12, autoAlpha: 0, duration: .9, ease: 'back.out(1.4)', scrollTrigger: { trigger: bee, start: 'top 82%' } });
+        gsap.utils.toArray('.stream__step .portrait img').forEach((bee) => {
+            gsap.from(bee, { yPercent: 45, scale: .4, rotate: -14, autoAlpha: 0, duration: .9, ease: 'back.out(1.8)', scrollTrigger: { trigger: bee.parentElement, start: 'top 78%' } });
         });
     }
 

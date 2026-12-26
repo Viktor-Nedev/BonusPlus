@@ -8,20 +8,27 @@
 @font-face { font-family: "Sofia Sans Condensed"; src: url("../fonts/sofia-sans-condensed-latin.woff2") format("woff2"); font-weight: 1 1000; font-display: swap; unicode-range: U+0000-00FF, U+2000-206F, U+20AC, U+2191, U+2193, U+2212; }
 
 :root {
-    /* Цветове: само мастилата, с които е „отпечатан“ светът на кошера. */
-    --ink: #2E1A0B;
-    --hive: #24140A;
-    --wood: #6B3E17;
-    --wood-dark: #3B2412;
-    --honey: #F6B21B;
-    --amber: #E0810F;
+    /* Цветове: същите като в илюстрациите. */
+    --ink: #3B1D0C;
+    --muted: #744A2C;
+    --hive: #2E1B0D;
+    --wood: #8A4B22;
+    --wood-dark: #532B12;
+    --honey: #FFC21F;
+    --honey-light: #FFE38A;
+    --amber: #FF9A1E;
     --wax: #FFF4D9;
-    --wax-light: #FFFBF0;
-    --wax-dark: #F1DDAE;
-    --meadow: #7C9A3B;
-    --leaf: #2F4A26;
-    --poppy: #D9432F;
-    --poppy-dark: #A3281A;
+    --wax-light: #FFFCF3;
+    --wax-dark: #FFDD96;
+    --green: #7CC242;
+    --leaf: #1F6B45;
+    --teal: #35C4C0;
+    --poppy: #F2452E;
+    --poppy-light: #FF8F7A;
+    --poppy-dark: #B0210F;
+
+    /* Дебелият контур, общ за всички рисувани части. */
+    --line: 3px solid var(--ink);
 
     --font-display: "Dela Gothic One", "Arial Black", sans-serif;
     --font-body: "Sofia Sans", "Segoe UI", sans-serif;

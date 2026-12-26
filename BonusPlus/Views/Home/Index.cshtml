@@ -11,21 +11,21 @@
 @* ===== 1. Поляната: слоевете се движат с различна скорост, а при скрол влизаме в кошера ===== *@
 <section class="meadow">
     <div class="meadow__scene" aria-hidden="true">
-        <img class="layer" data-depth="0" src="~/img/sky.svg" alt="" />
-        <img class="cloud cloud--a" src="~/img/cloud.svg" alt="" />
-        <img class="cloud cloud--b" src="~/img/cloud.svg" alt="" />
-        <img class="cloud cloud--c" src="~/img/cloud.svg" alt="" />
-        <img class="layer" data-depth="0.25" src="~/img/hills-far.svg" alt="" />
-        <img class="layer" data-depth="0.5" src="~/img/hills-near.svg" alt="" />
-        <img class="meadow__hive" id="hero-hive" src="~/img/skep-hive.svg" alt="" />
-        <img class="layer" data-depth="1" src="~/img/meadow-hives.svg" alt="" />
-        <img class="flyer flyer--a" src="~/img/bee-worker.svg" alt="" />
-        <img class="flyer flyer--b" src="~/img/bee-worker.svg" alt="" />
-        <img class="flyer flyer--c" src="~/img/bee-worker.svg" alt="" />
+        <img class="layer layer--sky" data-depth="0" src="~/img/sky.webp" alt="" />
+        <img class="cloud cloud--a" src="~/img/cloud.webp" alt="" width="760" height="335" />
+        <img class="cloud cloud--b" src="~/img/cloud.webp" alt="" width="760" height="335" />
+        <img class="cloud cloud--c" src="~/img/cloud.webp" alt="" width="760" height="335" />
+        <img class="layer" data-depth="0.25" src="~/img/hills-far.webp" alt="" />
+        <img class="layer layer--near" data-depth="0.5" src="~/img/hills-near.webp" alt="" />
+        <img class="layer layer--front" data-depth="1" src="~/img/meadow-hives.webp" alt="" />
+        <img class="meadow__hive" id="hero-hive" src="~/img/skep-hive.webp" alt="" width="1214" height="1400" />
+        <img class="flyer flyer--a" src="~/img/bee-worker.webp" alt="" width="900" height="790" />
+        <img class="flyer flyer--b" src="~/img/bee-worker.webp" alt="" width="900" height="790" />
+        <img class="flyer flyer--c" src="~/img/bee-worker.webp" alt="" width="900" height="790" />
     </div>
 
     <div class="meadow__text">
-        <h1 aria-label="БонусПлюс">@foreach (char letter in "БонусПлюс") {<span aria-hidden="true">@letter</span>}</h1>
+        <h1 aria-label="БонусПлюс">@foreach (char letter in "БонусПлюс") {<span aria-hidden="true" data-letter="@letter">@letter</span>}</h1>
         <p>Всяка добра постъпка е капка мед. В края на годината бурканът показва точно колко е бонусът и защо.</p>
         <div class="meadow__actions">
             <a class="btn-honey" href="#extractor">Изчислете примерен бонус</a>
@@ -33,7 +33,7 @@
     </div>
 
     <div class="inside">
-        <img class="layer" src="~/img/hive-interior.svg" alt="" />
+        <img class="layer" src="~/img/hive-interior.webp" alt="" />
         <h2>В кошера нищо<br />не се изчислява<br />на тъмно</h2>
     </div>
 </section>
@@ -41,8 +41,12 @@
 @* ===== 2. Центрофугата: калкулатор със същата формула като в системата ===== *@
 <section class="extractor" id="extractor">
     <div class="extractor__art">
-        <img class="extractor__drum sticker" src="~/img/honey-extractor.svg" alt="" width="360" height="370" />
-        <span class="extractor__drop" aria-hidden="true"></span>
+        @* Анимираният вариант се зарежда само ако потребителят не е изключил движението. *@
+        <picture>
+            <source srcset="~/img/honey-extractor-spin.webp" media="(prefers-reduced-motion: no-preference)" />
+            <img class="extractor__drum" src="~/img/honey-extractor.webp" alt="" width="772" height="807" loading="lazy" />
+        </picture>
+        <span class="extractor__pour" aria-hidden="true"></span>
         <div class="extractor__jar">
             <partial name="_Jar" model="@(new JarViewModel { Id = "toy", Percent = 90, Text = 1020m.ToLeva(), SubText = 1020m.ToEuroText(), ShowScale = true })" />
         </div>
@@ -84,6 +88,10 @@
         <div class="deeds__text">
             <h2>Коя постъпка колко мед носи?</h2>
             <p>Обърнете килийките. Плюсовете пълнят питата, а минусите оставят само пушек.</p>
+            <div class="smoker" aria-hidden="true">
+                <img src="~/img/smoker.webp" alt="" width="600" height="900" loading="lazy" />
+                <i></i><i></i><i></i>
+            </div>
         </div>
         <ul class="flip-comb">
             @foreach (var eventType in Model)
@@ -105,21 +113,21 @@
     <div class="stream__body">
         <span class="stream__honey" aria-hidden="true"></span>
         <article class="stream__step">
-            <img class="sticker" src="~/img/bee-manager.svg" alt="" width="220" height="356" loading="lazy" />
+            <div class="portrait portrait--green"><img src="~/img/bee-manager.webp" alt="" width="662" height="1000" loading="lazy" /></div>
             <div class="label-card">
                 <h3>Мениджърът записва</h3>
                 <p>Похвала, извънреден труд, помощ на колега или закъснение. Само за служителите от своя отдел и никога за себе си.</p>
             </div>
         </article>
         <article class="stream__step">
-            <img class="sticker" src="~/img/queen-bee.svg" alt="" width="220" height="356" loading="lazy" />
+            <div class="portrait"><img src="~/img/queen-bee.webp" alt="" width="611" height="1000" loading="lazy" /></div>
             <div class="label-card">
                 <h3>Администраторът претегля</h3>
                 <p>Въвежда годишната цел и резултата, проверява изчислената сума и я одобрява. След това никой не може да я промени.</p>
             </div>
         </article>
         <article class="stream__step">
-            <img class="sticker" src="~/img/bee-worker.svg" alt="" width="240" height="240" loading="lazy" />
+            <div class="portrait portrait--poppy portrait--wide"><img src="~/img/bee-worker.webp" alt="" width="900" height="790" loading="lazy" /></div>
             <div class="label-card">
                 <h3>Служителят вижда всичко</h3>
                 <p>Всяко свое събитие, кой го е записал и колко точки носи. А до буркана стои цялата сметка, стъпка по стъпка.</p>
@@ -132,7 +140,8 @@
 <footer class="night on-dark">
     <div class="night__stars" aria-hidden="true"></div>
     <span class="night__moon" aria-hidden="true"></span>
-    <img class="layer" src="~/img/night-meadow.svg" alt="" loading="lazy" />
+    <img class="layer" src="~/img/night-meadow.webp" alt="" loading="lazy" />
+    <img class="night__sleeper" src="~/img/bee-sleeping.webp" alt="" width="703" height="800" loading="lazy" />
     <div class="night__flies" aria-hidden="true"></div>
     <div class="night__text">
         <h2>Вашият буркан вече се пълни</h2>
