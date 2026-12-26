@@ -1,0 +1,42 @@
+@page
+@model LoginModel
+@{
+    ViewData["Title"] = "Вход";
+}
+
+<div class="gate">
+    <partial name="_GateArt" />
+
+    <section class="gate__card">
+        <partial name="_Notice" />
+        <div class="label-card">
+            <h1>Вход в кошера</h1>
+            <p class="lead-text">Влезте с имейла и паролата от регистрацията.</p>
+
+            <form method="post" asp-route-returnUrl="@Model.ReturnUrl">
+                <div asp-validation-summary="ModelOnly" class="form-alert" role="alert"></div>
+                <div class="field">
+                    <label asp-for="Input.Email"></label>
+                    <input asp-for="Input.Email" type="email" class="form-control" autocomplete="username" />
+                    <span asp-validation-for="Input.Email" class="field-error"></span>
+                </div>
+                <div class="field">
+                    <label asp-for="Input.Password"></label>
+                    <input asp-for="Input.Password" class="form-control" autocomplete="current-password" />
+                    <span asp-validation-for="Input.Password" class="field-error"></span>
+                </div>
+                <div class="form-check field">
+                    <input asp-for="Input.RememberMe" class="form-check-input" />
+                    <label asp-for="Input.RememberMe" class="form-check-label"></label>
+                </div>
+                <button type="submit" class="btn-honey w-100">Вход</button>
+            </form>
+
+            <p class="gate__switch">Нямате профил? <a asp-page="./Register">Регистрирайте се</a></p>
+        </div>
+    </section>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
