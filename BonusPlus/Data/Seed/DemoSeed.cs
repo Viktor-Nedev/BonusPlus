@@ -1,0 +1,126 @@
+using BonusPlus.Common.Constants;
+using BonusPlus.Common.Enums;
+using BonusPlus.Data.Entities;
+using Microsoft.AspNetCore.Identity;
+
+namespace BonusPlus.Data.Seed
+{
+    // Примерни данни за демонстрация. Всички имена, имейли и телефони са измислени.
+    public static class DemoSeed
+    {
+        public const string DemoPassword = "Kosher2026";
+
+        public static async Task InitializeAsync(IServiceProvider serviceProvider)
+        {
+            var context = serviceProvider.GetRequiredService<ApplicationDbContext>();
+            var userManager = serviceProvider.GetRequiredService<UserManager<ApplicationUser>>();
+
+            if (context.Users.Any())
+                return;
+
+            await CreateUser(userManager, "admin", "Калина", "Медарова", Department.Administration, RoleNames.Administrator);
+
+            var salesManager = await CreateUser(userManager, "prodajbi", "Борис", "Липов", Department.Sales, RoleNames.Manager);
+            var supportManager = await CreateUser(userManager, "poddrajka", "Ралица", "Акациева", Department.Support, RoleNames.Manager);
+            var warehouseManager = await CreateUser(userManager, "sklad", "Стоян", "Кошеров", Department.Warehouse, RoleNames.Manager);
+
+            // Служителите на всеки мениджър.
+            var teams = new Dictionary<ApplicationUser, List<ApplicationUser>>
+            {
+                [salesManager] = new List<ApplicationUser>
+                {
+                    await CreateUser(userManager, "maya", "Мая", "Слънчева", Department.Sales, RoleNames.Employee),
+                    await CreateUser(userManager, "ivo", "Иво", "Полянов", Department.Sales, RoleNames.Employee),
+                    await CreateUser(userManager, "desi", "Десислава", "Цветкова", Department.Sales, RoleNames.Employee),
+                },
+                [supportManager] = new List<ApplicationUser>
+                {
+                    await CreateUser(userManager, "petar", "Петър", "Росенов", Department.Support, RoleNames.Employee),
+                    await CreateUser(userManager, "elena", "Елена", "Маковска", Department.Support, RoleNames.Employee),
+                    await CreateUser(userManager, "niki", "Николай", "Ливадов", Department.Support, RoleNames.Employee),
+                },
+                [warehouseManager] = new List<ApplicationUser>
+                {
+                    await CreateUser(userManager, "georgi", "Георги", "Дъбов", Department.Warehouse, RoleNames.Employee),
+                    await CreateUser(userManager, "vanya", "Ваня", "Пчеларова", Department.Warehouse, RoleNames.Employee),
+                    await CreateUser(userManager, "kiril", "Кирил", "Восъков", Department.Warehouse, RoleNames.Employee),
+                },
+            };
+
+            // Новорегистриран служител, който чака администраторът да го активира.
+            await CreateUser(userManager, "nova", "Теодора", "Зорницова", Department.Sales, RoleNames.Employee, isActive: false);
+
+            var eventTypes = new List<EventType>
+            {
+                new EventType { Name = "Похвала от клиент", Points = 5, IsActive = true },
+                new EventType { Name = "Извънреден труд (за час)", Points = 2, IsActive = true },
+                new EventType { Name = "Помощ на колега", Points = 3, IsActive = true },
+                new EventType { Name = "Предложение за подобрение", Points = 8, IsActive = true },
+                new EventType { Name = "Лош коментар от клиент", Points = -10, IsActive = true },
+                new EventType { Name = "Закъснение", Points = -3, IsActive = true },
+                new EventType { Name = "Участие в изложение", Points = 6, IsActive = false },
+            };
+            context.EventTypes.AddRange(eventTypes);
+            context.SaveChanges();
+
+            AddEvents(context, teams, eventTypes.Where(t => t.IsActive).ToList());
+            context.SaveChanges();
+        }
+
+        private static async Task<ApplicationUser> CreateUser(UserManager<ApplicationUser> userManager, string emailName,
+            string firstName, string lastName, Department department, string role, bool isActive = true)
+        {
+            string email = $"{emailName}@bonusplus.local";
+            var user = new ApplicationUser
+            {
+                UserName = email,
+                Email = email,
+                EmailConfirmed = true,
+                PhoneNumber = "0880000000",
+                FirstName = firstName,
+                LastName = lastName,
+                Department = department,
+                IsActive = isActive,
+            };
+
+            IdentityResult result = await userManager.CreateAsync(user, DemoPassword);
+            if (!result.Succeeded)
+                throw new InvalidOperationException($"Примерният потребител {email} не беше създаден.");
+
+            await userManager.AddToRoleAsync(user, role);
+            return user;
+        }
+
+        // Събития за миналата и текущата година, винаги с дата до днес.
+        private static void AddEvents(ApplicationDbContext context,
+            Dictionary<ApplicationUser, List<ApplicationUser>> teams, List<EventType> eventTypes)
+        {
+            // Фиксирано начално число, за да са едни и същи данните при всяко създаване.
+            var random = new Random(12);
+            DateTime firstDay = new DateTime(DateTime.Today.Year - 1, 1, 1);
+            int daysUntilToday = (DateTime.Today - firstDay).Days;
+
+            foreach (var (manager, employees) in teams)
+            {
+                foreach (ApplicationUser employee in employees)
+                {
+                    for (int i = 0; i < 12; i++)
+                    {
+                        EventType eventType = eventTypes[random.Next(eventTypes.Count)];
+                        int quantity = eventType.Name.StartsWith("Извънреден") ? random.Next(1, 6) : 1;
+
+                        context.WorkEvents.Add(new WorkEvent
+                        {
+                            EmployeeId = employee.Id,
+                            EventTypeId = eventType.Id,
+                            CreatedById = manager.Id,
+                            Date = firstDay.AddDays(random.Next(daysUntilToday + 1)),
+                            Quantity = quantity,
+                            TotalPoints = eventType.Points * quantity,
+                        });
+                    }
+                }
+            }
+        }
+    }
+}
