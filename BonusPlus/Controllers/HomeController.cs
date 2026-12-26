@@ -21,6 +21,14 @@ namespace BonusPlus.Controllers
             return View();
         }
 
+        // Страниците за грешки се показват и след POST заявка, затова тук токенът не се проверява.
+        [IgnoreAntiforgeryToken]
+        public IActionResult Status(int id)
+        {
+            return View(id);
+        }
+
+        [IgnoreAntiforgeryToken]
         [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
         public IActionResult Error()
         {

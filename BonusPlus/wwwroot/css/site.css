@@ -172,6 +172,9 @@ form > .field-hint { margin: -.3rem 0 1.1rem; }
 .icon-btn--danger:hover { background: #EE8B79; }
 .icon-btn .icon { width: 22px; height: 22px; }
 
+.comment { display: block; color: #6A513A; font-size: 1rem; line-height: 1.35; }
+.locked { display: inline-flex; align-items: center; gap: .3rem; color: #6A513A; font: 700 1rem/40px var(--font-label); }
+
 .pager { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem 1.5rem; margin-top: .75rem; padding-top: .85rem; border-top: 3px solid var(--ink); }
 .pager ul { display: flex; flex-wrap: wrap; list-style: none; margin: 0; padding: 0; gap: 2px; }
 .pager .cell { width: 44px; height: 50px; font-size: 1.05rem; }
@@ -201,6 +204,13 @@ form > .field-hint { margin: -.3rem 0 1.1rem; }
 .empty { display: grid; justify-items: center; gap: .5rem; padding: 1.5rem 1rem 2rem; text-align: center; }
 .empty img { width: 190px; height: auto; }
 .empty p { margin: 0; max-width: 46ch; }
+
+/* ===== Няма достъп, няма страница, грешка ===== */
+.lost { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 1.5rem 3.5rem; min-height: 82vh; padding: 5.5rem 1.25rem 2rem; color: var(--wax); }
+.lost img { width: min(44vw, 240px); height: auto; }
+.lost > div { flex: 0 1 460px; }
+.lost p { margin: .8rem 0 1.4rem; }
+.shell .lost { min-height: 62vh; padding-top: 1rem; }
 
 /* ===== Вход и регистрация ===== */
 .gate { min-height: 100vh; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 480px); gap: 3rem; align-items: center; justify-content: center; max-width: 1180px; margin: auto; padding: 6.5rem clamp(1rem, 4vw, 3rem) 3rem; }

@@ -1,0 +1,10 @@
+@model (string Image, string Title, string Text)
+@* Общият вид на страниците „няма достъп“ и „няма такава страница“. *@
+<section class="lost on-dark">
+    <img class="sticker" src="@Model.Image" alt="" width="300" height="320" />
+    <div>
+        <h1>@Model.Title</h1>
+        <p>@Model.Text</p>
+        <a class="btn-honey" asp-area="" asp-controller="Home" asp-action="Index">Към началото</a>
+    </div>
+</section>

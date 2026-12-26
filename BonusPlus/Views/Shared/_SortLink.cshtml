@@ -1,0 +1,17 @@
+@model (string Field, string Text, string Current)
+@{
+    // Първото натискане сортира възходящо, второто – низходящо. Филтрите се запазват.
+    bool isAscending = Model.Current == Model.Field;
+    bool isDescending = Model.Current == "-" + Model.Field;
+    var route = Context.Request.Query
+        .Where(q => !q.Key.Equals("SortOrder", StringComparison.OrdinalIgnoreCase) && !q.Key.Equals("PageNumber", StringComparison.OrdinalIgnoreCase))
+        .ToDictionary(q => q.Key, q => q.Value.ToString());
+}
+<a asp-action="Index" asp-all-route-data="route" asp-route-SortOrder="@(isAscending ? "-" + Model.Field : Model.Field)">
+    @Model.Text
+    @if (isAscending || isDescending)
+    {
+        <svg class="icon" aria-hidden="true"><use href="/img/icons.svg#@(isAscending ? "sort-up" : "sort-down")"></use></svg>
+        <span class="visually-hidden">@(isAscending ? "възходящо" : "низходящо")</span>
+    }
+</a>

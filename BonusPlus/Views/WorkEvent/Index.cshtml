@@ -1,0 +1,132 @@
+@model BonusPlus.ViewModels.WorkEvent.WorkEventTableViewModel
+@{
+    bool isEmployee = User.IsInRole(RoleNames.Employee);
+    ViewData["Title"] = isEmployee ? "Моите събития" : "Събития";
+}
+
+<div class="page-head on-dark">
+    <div>
+        <h1>@ViewData["Title"]</h1>
+        <p>
+            @if (isEmployee)
+            {
+                @:Всичко, което е записано за вас, с точките и с името на човека, който го е въвел.
+            }
+            else if (User.IsInRole(RoleNames.Manager))
+            {
+                @:Събитията на служителите от вашия отдел. Можете да променяте само тези, които сте въвели вие.
+            }
+            else
+            {
+                @:Събитията на всички служители. Всяка промяна обновява и годишния бонус.
+            }
+        </p>
+    </div>
+    @if (!isEmployee)
+    {
+        <div class="page-head__actions">
+            <a asp-action="Create" class="btn-honey"><svg class="icon" aria-hidden="true"><use href="/img/icons.svg#plus"></use></svg>Добави събитие</a>
+        </div>
+    }
+</div>
+
+<form method="get" asp-action="Index" class="filter-bar on-dark">
+    @if (!isEmployee)
+    {
+        <div>
+            <label asp-for="EmployeeId"></label>
+            <select asp-for="EmployeeId" asp-items="Model.Employees" class="form-select">
+                <option value="">Всички служители</option>
+            </select>
+        </div>
+    }
+    <div>
+        <label asp-for="EventTypeId"></label>
+        <select asp-for="EventTypeId" asp-items="Model.EventTypes" class="form-select">
+            <option value="">Всички видове</option>
+        </select>
+    </div>
+    <input type="hidden" asp-for="SortOrder" />
+    <input type="hidden" asp-for="RecordsPerPage" />
+    <div class="filter-bar__buttons">
+        <button type="submit" class="btn-honey">Филтрирай</button>
+        <a asp-action="Index" class="btn-wax">Изчисти</a>
+    </div>
+</form>
+
+<section class="label-card">
+    <div class="table-info">
+        <span>Намерени: @Model.RecordsTotal</span>
+        <span>Страница @Model.PageNumber от @Model.TotalPages</span>
+    </div>
+
+    @if (Model.Data.Count == 0)
+    {
+        <partial name="_Empty" model="@(isEmployee ? "Тук още няма събития. Когато мениджърът запише нещо за вас, ще го видите веднага." : "Няма събития, които отговарят на филтъра.")" />
+    }
+    else
+    {
+        <div class="table-wrap">
+            <table class="honey-table">
+                <thead>
+                    <tr>
+                        <th><partial name="_SortLink" model="@(("date", "Дата", Model.SortOrder))" /></th>
+                        @if (!isEmployee)
+                        {
+                            <th><partial name="_SortLink" model="@(("employee", "Служител", Model.SortOrder))" /></th>
+                        }
+                        <th>Събитие</th>
+                        <th class="end">Количество</th>
+                        <th><partial name="_SortLink" model="@(("points", "Точки", Model.SortOrder))" /></th>
+                        <th>Въведено от</th>
+                        @if (!isEmployee)
+                        {
+                            <th><span class="visually-hidden">Действия</span></th>
+                        }
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var workEvent in Model.Data)
+                    {
+                        <tr>
+                            <td data-label="Дата"><span class="num">@workEvent.Date.ToString("dd.MM.yyyy")</span></td>
+                            @if (!isEmployee)
+                            {
+                                <td data-label="Служител"><strong>@workEvent.Employee.FullName</strong></td>
+                            }
+                            <td data-label="Събитие">
+                                <span>
+                                    @workEvent.EventType.Name
+                                    @if (!string.IsNullOrEmpty(workEvent.Comment))
+                                    {
+                                        <span class="comment">@workEvent.Comment</span>
+                                    }
+                                </span>
+                            </td>
+                            <td data-label="Количество" class="end"><span class="num">@workEvent.Quantity</span></td>
+                            <td data-label="Точки"><partial name="_Points" model="workEvent.TotalPoints" /></td>
+                            <td data-label="Въведено от">@workEvent.CreatedBy.FullName</td>
+                            @if (!isEmployee)
+                            {
+                                <td class="row-actions">
+                                    @if (Model.EditableIds.Contains(workEvent.Id))
+                                    {
+                                        <a asp-action="Update" asp-route-id="@workEvent.Id" class="icon-btn" title="Редактиране" aria-label="Редактиране на събитието от @workEvent.Date.ToString("dd.MM.yyyy")"><svg class="icon" aria-hidden="true"><use href="/img/icons.svg#edit"></use></svg></a>
+                                        <form method="post" asp-action="Delete" asp-route-id="@workEvent.Id" data-confirm="Наистина ли искате да изтриете това събитие на @workEvent.Employee.FullName?">
+                                            <button type="submit" class="icon-btn icon-btn--danger" title="Изтриване" aria-label="Изтриване на събитието от @workEvent.Date.ToString("dd.MM.yyyy")"><svg class="icon" aria-hidden="true"><use href="/img/icons.svg#trash"></use></svg></button>
+                                        </form>
+                                    }
+                                    else if (Model.LockedIds.Contains(workEvent.Id))
+                                    {
+                                        <span class="locked" title="Бонусът за годината е одобрен"><svg class="icon" aria-hidden="true"><use href="/img/icons.svg#lock"></use></svg>Заключено</span>
+                                    }
+                                </td>
+                            }
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        <partial name="_Pager" model="Model" />
+    }
+</section>

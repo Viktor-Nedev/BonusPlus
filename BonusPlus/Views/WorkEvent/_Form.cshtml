@@ -1,0 +1,51 @@
+@model BonusPlus.ViewModels.WorkEvent.WorkEventViewModel
+@{
+    bool isUpdate = Model.Id != null;
+}
+
+<div class="page-head"><h1>@ViewData["Title"]</h1></div>
+
+<section class="label-card form-card">
+    <form asp-action="@(isUpdate ? "Update" : "Create")" method="post">
+        <input type="hidden" asp-for="Id" />
+
+        <div class="form-grid">
+            <div class="field field--full">
+                <label asp-for="EmployeeId"></label>
+                <select asp-for="EmployeeId" asp-items="Model.Employees" class="form-select">
+                    <option value="">Изберете служител</option>
+                </select>
+                <span asp-validation-for="EmployeeId" class="field-error"></span>
+            </div>
+            <div class="field field--full">
+                <label asp-for="EventTypeId"></label>
+                <select asp-for="EventTypeId" asp-items="Model.EventTypes" class="form-select">
+                    <option value="">Изберете вид събитие</option>
+                </select>
+                <span asp-validation-for="EventTypeId" class="field-error"></span>
+            </div>
+            <div class="field">
+                <label asp-for="Date"></label>
+                <input asp-for="Date" type="date" max="@DateTime.Today.ToString("yyyy-MM-dd")" data-msg-max="Датата не може да е в бъдещето." class="form-control" />
+                <span asp-validation-for="Date" class="field-error"></span>
+            </div>
+            <div class="field">
+                <label asp-for="Quantity"></label>
+                <input asp-for="Quantity" type="number" min="1" step="1" class="form-control" aria-describedby="quantity-hint" />
+                <span asp-validation-for="Quantity" class="field-error"></span>
+                <p class="field-hint" id="quantity-hint">При извънреден труд въведете броя часове.</p>
+            </div>
+            <div class="field field--full">
+                <label asp-for="Comment"></label>
+                <textarea asp-for="Comment" rows="3" class="form-control"></textarea>
+                <span asp-validation-for="Comment" class="field-error"></span>
+            </div>
+        </div>
+
+        <p class="field-hint">Общо точки = точки на вида събитие × количество. Изчисляват се при записа.</p>
+        <div class="form-actions">
+            <button type="submit" class="btn-honey">@(isUpdate ? "Запази промените" : "Добави")</button>
+            <a asp-action="Index" class="btn-wax">Към списъка</a>
+        </div>
+    </form>
+</section>

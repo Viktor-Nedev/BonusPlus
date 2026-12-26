@@ -68,12 +68,14 @@ namespace BonusPlus
                     await DemoSeed.InitializeAsync(services);
             }
 
-            // Configure the HTTP request pipeline.
             if (!app.Environment.IsDevelopment())
             {
                 app.UseExceptionHandler("/Home/Error");
                 app.UseHsts();
             }
+
+            // Показва наша страница при непознат адрес (404) или отказана заявка (400).
+            app.UseStatusCodePagesWithReExecute("/Home/Status/{0}");
 
             // Числата и датите се показват по български.
             app.UseRequestLocalization("bg-BG");
