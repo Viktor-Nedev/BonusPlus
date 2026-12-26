@@ -1,0 +1,86 @@
+@model BonusPlus.ViewModels.Home.DashboardViewModel
+@{
+    ViewData["Title"] = "Начало";
+    bool isAdministrator = User.IsInRole(RoleNames.Administrator);
+    bool isEmployee = User.IsInRole(RoleNames.Employee);
+}
+
+<div class="page-head on-dark">
+    <h1>Здравейте, @Model.FirstName!</h1>
+    @if (!isEmployee)
+    {
+        <div class="page-head__actions">
+            <a asp-controller="WorkEvent" asp-action="Create" class="btn-honey"><svg class="icon" aria-hidden="true"><use href="/img/icons.svg#plus"></use></svg>Добави събитие</a>
+            @if (isAdministrator)
+            {
+                <a asp-controller="AnnualBonus" asp-action="Create" class="btn-wax"><svg class="icon" aria-hidden="true"><use href="/img/icons.svg#jar"></use></svg>Създай бонус</a>
+            }
+        </div>
+    }
+</div>
+
+<div class="dashboard @(isEmployee ? "dashboard--employee" : "")">
+    @if (Model.LatestBonus != null)
+    {
+        <a class="dashboard__jar" asp-controller="AnnualBonus" asp-action="Details" asp-route-id="@Model.LatestBonus.Id">
+            <partial name="_Jar" model="@(new JarViewModel { Percent = Model.LatestBonus.CompletionPercent, Text = Model.LatestBonus.BonusAmount.ToLeva(), SubText = Model.LatestBonus.BonusAmount.ToEuroText() })" />
+            <span class="shelf__year">Бонус за @Model.LatestBonus.Year г.</span>
+            <partial name="_Status" model="Model.LatestBonus.Status" />
+        </a>
+    }
+
+    <ul class="big-comb">
+        @foreach (var cell in Model.Cells)
+        {
+            <li>
+                <a href="@cell.Url" class="big-cell @(cell.NeedsAttention ? "big-cell--full" : "")">
+                    <span class="big-cell__value">@cell.Value</span>
+                    @cell.Text
+                </a>
+            </li>
+        }
+    </ul>
+</div>
+
+<section class="label-card">
+    <div class="table-info">
+        <h2>Последни събития</h2>
+        <a asp-controller="WorkEvent" asp-action="Index">Всички събития</a>
+    </div>
+    @if (Model.LatestEvents.Count == 0)
+    {
+        <partial name="_Empty" model="@("Още няма записани събития.")" />
+    }
+    else
+    {
+        <div class="table-wrap">
+            <table class="honey-table">
+                <thead>
+                    <tr>
+                        <th>Дата</th>
+                        @if (!isEmployee)
+                        {
+                            <th>Служител</th>
+                        }
+                        <th>Събитие</th>
+                        <th>Точки</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var workEvent in Model.LatestEvents)
+                    {
+                        <tr>
+                            <td data-label="Дата"><span class="num">@workEvent.Date.ToString("dd.MM.yyyy")</span></td>
+                            @if (!isEmployee)
+                            {
+                                <td data-label="Служител"><strong>@workEvent.Employee.FullName</strong></td>
+                            }
+                            <td data-label="Събитие">@workEvent.EventType.Name</td>
+                            <td data-label="Точки"><partial name="_Points" model="workEvent.TotalPoints" /></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>

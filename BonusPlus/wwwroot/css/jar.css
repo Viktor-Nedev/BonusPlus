@@ -1,6 +1,7 @@
 /* ===== Бурканът с мед =====
    Вътрешността е висока 160 единици: от 78 (120%) до 238 (0%). */
 .jar { --level: 0; display: block; width: 100%; height: auto; overflow: visible; }
+.jar__halo { fill: var(--wax); stroke: var(--wax); stroke-width: 12; stroke-linejoin: round; }
 .jar__glass { fill: #FBEFD0; }
 .jar__honey { transform: translateY(calc((1 - var(--level)) * 160px)); animation: jar-fill 1.6s var(--ease) backwards; transition: transform .6s var(--ease); }
 .jar__wave { fill: var(--honey); animation: jar-wave 5s linear infinite; }

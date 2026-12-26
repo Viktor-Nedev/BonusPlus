@@ -1,4 +1,155 @@
+@model List<EventType>
 @{
-    ViewData["Title"] = "Начало";
+    ViewData["Title"] = "Ясни бонуси за добра работа";
+    ViewData["GuestBarClass"] = "guest-bar--dark";
 }
-<div class="page-head"><h1>БонусПлюс</h1></div>
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/landing.css" asp-append-version="true" />
+}
+
+@* ===== 1. Поляната: слоевете се движат с различна скорост, а при скрол влизаме в кошера ===== *@
+<section class="meadow">
+    <div class="meadow__scene" aria-hidden="true">
+        <img class="layer" data-depth="0" src="~/img/sky.svg" alt="" />
+        <img class="cloud cloud--a" src="~/img/cloud.svg" alt="" />
+        <img class="cloud cloud--b" src="~/img/cloud.svg" alt="" />
+        <img class="cloud cloud--c" src="~/img/cloud.svg" alt="" />
+        <img class="layer" data-depth="0.25" src="~/img/hills-far.svg" alt="" />
+        <img class="layer" data-depth="0.5" src="~/img/hills-near.svg" alt="" />
+        <img class="meadow__hive" id="hero-hive" src="~/img/skep-hive.svg" alt="" />
+        <img class="layer" data-depth="1" src="~/img/meadow-hives.svg" alt="" />
+        <img class="flyer flyer--a" src="~/img/bee-worker.svg" alt="" />
+        <img class="flyer flyer--b" src="~/img/bee-worker.svg" alt="" />
+        <img class="flyer flyer--c" src="~/img/bee-worker.svg" alt="" />
+    </div>
+
+    <div class="meadow__text">
+        <h1 aria-label="БонусПлюс">@foreach (char letter in "БонусПлюс") {<span aria-hidden="true">@letter</span>}</h1>
+        <p>Всяка добра постъпка е капка мед. В края на годината бурканът показва точно колко е бонусът и защо.</p>
+        <div class="meadow__actions">
+            <a class="btn-honey" href="#extractor">Изчислете примерен бонус</a>
+        </div>
+    </div>
+
+    <div class="inside">
+        <img class="layer" src="~/img/hive-interior.svg" alt="" />
+        <h2>В кошера нищо<br />не се изчислява<br />на тъмно</h2>
+    </div>
+</section>
+
+@* ===== 2. Центрофугата: калкулатор със същата формула като в системата ===== *@
+<section class="extractor" id="extractor">
+    <div class="extractor__art">
+        <img class="extractor__drum sticker" src="~/img/honey-extractor.svg" alt="" width="360" height="370" />
+        <span class="extractor__drop" aria-hidden="true"></span>
+        <div class="extractor__jar">
+            <partial name="_Jar" model="@(new JarViewModel { Id = "toy", Percent = 90, Text = 1020m.ToLeva(), SubText = 1020m.ToEuroText(), ShowScale = true })" />
+        </div>
+    </div>
+
+    <div class="label-card">
+        <h2>Завъртете центрофугата</h2>
+        <p class="lead-text">Преместете плъзгачите и вижте колко мед ще потече.</p>
+        <form id="calculator" action="@Url.Action("Calculate")">
+            <div class="slider">
+                <label for="target">Годишна цел</label><output for="target">200 000</output>
+                <input type="range" id="target" name="target" min="50000" max="400000" step="5000" value="200000" />
+            </div>
+            <div class="slider">
+                <label for="result">Постигнат резултат</label><output for="result">180 000</output>
+                <input type="range" id="result" name="result" min="0" max="400000" step="5000" value="180000" />
+            </div>
+            <div class="slider">
+                <label for="baseAmount">Базова сума (лв.)</label><output for="baseAmount">1 000</output>
+                <input type="range" id="baseAmount" name="baseAmount" min="200" max="3000" step="100" value="1000" />
+            </div>
+            <div class="slider">
+                <label for="points">Точки за поведение</label><output for="points">12</output>
+                <input type="range" id="points" name="points" min="-60" max="60" step="1" value="12" />
+            </div>
+        </form>
+        <p class="extractor__result" aria-live="polite">
+            <strong id="calculator-bonus">1 020,00 лв.</strong>
+            <span>при <span id="calculator-percent">90%</span> изпълнение на целта</span>
+        </p>
+        <p class="field-hint" id="calculator-message">Базовата сума според изпълнението плюс по 10 лв. за всяка точка.</p>
+    </div>
+</section>
+
+@* ===== 3. Питата: истинските видове събития от базата ===== *@
+@if (Model.Count > 0)
+{
+    <section class="deeds">
+        <div class="deeds__text">
+            <h2>Коя постъпка колко мед носи?</h2>
+            <p>Обърнете килийките. Плюсовете пълнят питата, а минусите оставят само пушек.</p>
+        </div>
+        <ul class="flip-comb">
+            @foreach (var eventType in Model)
+            {
+                <li>
+                    <button type="button" class="flip @(eventType.Points < 0 ? "flip--smoke" : "")" aria-pressed="false" aria-label="@eventType.Name: @(eventType.Points > 0 ? "+" : "")@eventType.Points точки">
+                        <span class="flip__front" aria-hidden="true">@eventType.Name</span>
+                        <span class="flip__back" aria-hidden="true"><b>@(eventType.Points > 0 ? $"+{eventType.Points}" : $"−{-eventType.Points}")</b>точки</span>
+                    </button>
+                </li>
+            }
+        </ul>
+    </section>
+}
+
+@* ===== 4. Пътят на меда: кой какво прави ===== *@
+<section class="stream">
+    <h2>Пътят на меда</h2>
+    <div class="stream__body">
+        <span class="stream__honey" aria-hidden="true"></span>
+        <article class="stream__step">
+            <img class="sticker" src="~/img/bee-manager.svg" alt="" width="220" height="356" loading="lazy" />
+            <div class="label-card">
+                <h3>Мениджърът записва</h3>
+                <p>Похвала, извънреден труд, помощ на колега или закъснение. Само за служителите от своя отдел и никога за себе си.</p>
+            </div>
+        </article>
+        <article class="stream__step">
+            <img class="sticker" src="~/img/queen-bee.svg" alt="" width="220" height="356" loading="lazy" />
+            <div class="label-card">
+                <h3>Администраторът претегля</h3>
+                <p>Въвежда годишната цел и резултата, проверява изчислената сума и я одобрява. След това никой не може да я промени.</p>
+            </div>
+        </article>
+        <article class="stream__step">
+            <img class="sticker" src="~/img/bee-worker.svg" alt="" width="240" height="240" loading="lazy" />
+            <div class="label-card">
+                <h3>Служителят вижда всичко</h3>
+                <p>Всяко свое събитие, кой го е записал и колко точки носи. А до буркана стои цялата сметка, стъпка по стъпка.</p>
+            </div>
+        </article>
+    </div>
+</section>
+
+@* ===== 5. Финал: нощ над поляната ===== *@
+<footer class="night on-dark">
+    <div class="night__stars" aria-hidden="true"></div>
+    <span class="night__moon" aria-hidden="true"></span>
+    <img class="layer" src="~/img/night-meadow.svg" alt="" loading="lazy" />
+    <div class="night__flies" aria-hidden="true"></div>
+    <div class="night__text">
+        <h2>Вашият буркан вече се пълни</h2>
+        <div class="meadow__actions">
+            <a class="btn-honey" asp-area="Identity" asp-page="/Account/Login">Вход</a>
+            <a class="btn-wax" asp-area="Identity" asp-page="/Account/Register">Регистрация</a>
+        </div>
+    </div>
+    <p class="night__foot">
+        <span>БонусПлюс, @DateTime.Today.Year</span>
+        <a asp-controller="Home" asp-action="Help">Помощ</a>
+    </p>
+</footer>
+
+@section Scripts {
+    <script src="~/lib/gsap/gsap.min.js"></script>
+    <script src="~/lib/gsap/ScrollTrigger.min.js"></script>
+    <script src="~/lib/lenis/lenis.min.js"></script>
+    <script src="~/js/landing.js" asp-append-version="true"></script>
+}
