@@ -1,0 +1,20 @@
+@using Microsoft.AspNetCore.Identity
+@inject UserManager<ApplicationUser> UserManager
+@{
+    ApplicationUser? user = await UserManager.GetUserAsync(User);
+    string role = RoleNames.All.FirstOrDefault(User.IsInRole) ?? "";
+}
+<header class="topbar">
+    <button type="button" class="topbar__btn nav-toggle" id="nav-open" aria-controls="comb-nav" aria-expanded="false">
+        <svg class="icon" aria-hidden="true"><use href="/img/icons.svg#menu"></use></svg>Меню
+    </button>
+    <a class="topbar__who" asp-area="" asp-controller="Profile" asp-action="Index">
+        <svg class="icon" aria-hidden="true"><use href="/img/icons.svg#user"></use></svg>
+        <span>@user?.FullName<small>@role, @user?.Department.GetDisplayName()</small></span>
+    </a>
+    <form asp-area="Identity" asp-page="/Account/Logout" method="post">
+        <button type="submit" class="topbar__btn">
+            <svg class="icon" aria-hidden="true"><use href="/img/icons.svg#exit"></use></svg>Изход
+        </button>
+    </form>
+</header>

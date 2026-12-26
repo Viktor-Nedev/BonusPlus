@@ -1,0 +1,39 @@
+@* Менюто: всяка роля вижда само своите страници. Правата се проверяват и в контролерите. *@
+@{
+    string currentController = ViewContext.RouteData.Values["controller"]?.ToString() ?? "";
+    string currentAction = ViewContext.RouteData.Values["action"]?.ToString() ?? "";
+
+    var items = new List<(string Controller, string Action, string Icon, string Text)>
+    {
+        ("Home", "Index", "home", "Начало"),
+        ("WorkEvent", "Index", "drop", "Събития"),
+        ("AnnualBonus", "Index", "jar", "Бонуси"),
+    };
+    if (User.IsInRole(RoleNames.Administrator))
+    {
+        items.Add(("EventType", "Index", "comb", "Видове"));
+        items.Add(("User", "Index", "bee", "Хора"));
+        items.Add(("Report", "Index", "chart", "Справки"));
+    }
+    items.Add(("Home", "Help", "help", "Помощ"));
+}
+<aside class="comb-nav" id="comb-nav">
+    <a class="brand" asp-area="" asp-controller="Home" asp-action="Index"><img src="~/img/favicon.svg" alt="" />БонусПлюс</a>
+    <button type="button" class="nav-close" id="nav-close" aria-label="Затвори менюто">
+        <svg class="icon" aria-hidden="true"><use href="/img/icons.svg#close"></use></svg>
+    </button>
+    <nav aria-label="Основно меню">
+        <ul class="comb">
+            @foreach (var item in items)
+            {
+                bool isCurrent = item.Controller == currentController && (item.Controller != "Home" || item.Action == currentAction);
+                <li>
+                    <a class="cell" asp-area="" asp-controller="@item.Controller" asp-action="@item.Action" aria-current="@(isCurrent ? "page" : null)">
+                        <svg class="icon" aria-hidden="true"><use href="/img/icons.svg#@item.Icon"></use></svg>
+                        @item.Text
+                    </a>
+                </li>
+            }
+        </ul>
+    </nav>
+</aside>

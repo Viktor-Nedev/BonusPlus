@@ -1,22 +1,249 @@
-html {
-  font-size: 14px;
-}
-
-@media (min-width: 768px) {
-  html {
-    font-size: 16px;
-  }
-}
-
-.btn:focus, .btn:active:focus, .btn-link.nav-link:focus, .form-control:focus, .form-check-input:focus {
-  box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem #258cfb;
-}
-
-html {
-  position: relative;
-  min-height: 100%;
-}
+/* ===== Основа ===== */
+html { scrollbar-color: var(--amber) var(--hive); }
 
 body {
-  margin-bottom: 60px;
+    min-height: 100vh;
+    font: 500 1.0625rem/1.55 var(--font-body);
+    color: var(--ink);
+    background: var(--hive) url("../img/comb-pattern.svg") 0 0 / 104px 180px;
+    overflow-x: clip;
+}
+
+h1, h2, h3, .display { font-family: var(--font-display); font-weight: 400; line-height: 1.12; text-wrap: balance; margin: 0; }
+h1 { font-size: clamp(1.7rem, 1.2rem + 1.9vw, 2.6rem); }
+h2 { font-size: clamp(1.25rem, 1.05rem + .8vw, 1.6rem); }
+h3 { font-size: 1.1rem; }
+p { text-wrap: pretty; }
+a { font-weight: 700; text-underline-offset: .18em; text-decoration-thickness: 2px; }
+:focus-visible { outline: 3px solid var(--amber); outline-offset: 3px; box-shadow: none; }
+
+.icon { width: 1.35em; height: 1.35em; flex: none; vertical-align: -.3em; }
+.lead-text { margin: .5rem 0 0; }
+.num { font-family: var(--font-label); font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.muted { color: #6A513A; }
+
+.skip-link { position: absolute; left: 1rem; top: -5rem; z-index: 100; padding: .6rem 1rem; background: var(--wax); }
+.skip-link:focus { top: 1rem; }
+
+/* ===== Бутони: запълването е леко изместено от контура, като при ръчен печат ===== */
+.btn-honey, .btn-wax, .btn-poppy {
+    --fill: var(--honey);
+    position: relative; isolation: isolate;
+    display: inline-flex; align-items: center; justify-content: center; gap: .5rem;
+    min-height: 46px; padding: .5rem 1.25rem;
+    border: 0; background: none;
+    font: 800 1.125rem/1.1 var(--font-label); color: var(--ink); text-decoration: none; cursor: pointer;
+}
+.btn-honey::before, .btn-wax::before, .btn-poppy::before {
+    content: ""; position: absolute; inset: 0; z-index: -1; background: var(--fill);
+    translate: 4px 4px; transition: translate .25s var(--ease);
+}
+.btn-honey::after, .btn-wax::after, .btn-poppy::after { content: ""; position: absolute; inset: 0; border: 2.5px solid var(--line, var(--ink)); border-radius: 2px; pointer-events: none; }
+.btn-honey:hover, .btn-wax:hover, .btn-poppy:hover { color: var(--ink); }
+.btn-honey:hover::before, .btn-wax:hover::before, .btn-poppy:hover::before { translate: 0 0; }
+.btn-honey:active, .btn-wax:active, .btn-poppy:active { translate: 1px 2px; }
+.btn-wax { --fill: var(--wax-dark); }
+.btn-poppy { --fill: #EE8B79; }
+.on-dark .btn-honey, .on-dark .btn-wax { --line: var(--wax); }
+.on-dark .btn-honey::before { translate: 0 0; }
+.on-dark .btn-honey:hover::before { background: var(--wax); }
+.on-dark .btn-wax { color: var(--wax); }
+.on-dark .btn-wax::before { background: var(--wood-dark); translate: 0 0; }
+.on-dark .btn-wax:hover::before { background: var(--wood); }
+
+/* Светъл контур, за да се виждат тъмните линии на рисунките върху тъмен фон. */
+.sticker { filter: drop-shadow(2px 0 0 var(--wax)) drop-shadow(-2px 0 0 var(--wax)) drop-shadow(0 2px 0 var(--wax)) drop-shadow(0 -2px 0 var(--wax)); }
+
+/* ===== Рамка: етикет от буркан ===== */
+.label-card {
+    position: relative; min-width: 0;
+    border: 24px solid transparent;
+    border-image: url("../img/label-border.svg") 24 fill / 24px stretch;
+    padding: .25rem .5rem;
+}
+
+/* ===== Каркас за влезли потребители ===== */
+.shell { display: grid; grid-template-columns: 188px minmax(0, 1fr); min-height: 100vh; }
+.comb-nav { position: sticky; top: 0; height: 100vh; padding: 1rem 0 1rem 1.25rem; overflow-y: auto; scrollbar-width: none; z-index: 20; }
+
+.brand { display: inline-flex; align-items: center; gap: .5rem; font: 400 1.05rem/1 var(--font-display); color: var(--wax); text-decoration: none; }
+.brand:hover { color: var(--honey); }
+.brand img { width: 34px; height: 34px; }
+
+/* Килийките са на зигзаг и се захващат една за друга като истинска пита. */
+.comb { --w: 92px; list-style: none; margin: 1.1rem 0 0; padding: 0; width: calc(var(--w) * 1.5 + 4px); }
+.comb li { width: var(--w); height: calc(var(--w) * 1.1547); margin-bottom: calc(var(--w) * -.2527); }
+.comb li:nth-child(even) { margin-left: calc(var(--w) * .5 + 2px); }
+.cell {
+    position: relative; isolation: isolate; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .15rem;
+    width: 100%; height: 100%; clip-path: var(--hexagon); overflow: hidden;
+    background: var(--wood); color: var(--wax); text-decoration: none;
+    font: 700 .9rem/1 var(--font-label); text-align: center;
+}
+.cell::before { content: ""; position: absolute; inset: 3px; z-index: -2; clip-path: var(--hexagon); background: var(--wood-dark); }
+/* Медът, който пълни килийката при посочване. */
+.cell::after { content: ""; position: absolute; inset: 3px; z-index: -1; clip-path: var(--hexagon); background: linear-gradient(var(--honey) 0 0) no-repeat 0 100% / 100% 0; transition: background-size .45s var(--ease); }
+.cell .icon { width: 28px; height: 28px; }
+.cell:hover, .cell:focus-visible, .cell[aria-current="page"] { color: var(--ink); background: var(--amber); }
+.cell:hover::after, .cell:focus-visible::after, .cell[aria-current="page"]::after { background-size: 100% 100%; }
+.cell:focus-visible { outline: none; background: var(--wax); }
+
+.topbar {
+    position: relative; display: flex; align-items: center; justify-content: flex-end; gap: .75rem 1.25rem; flex-wrap: wrap;
+    padding: .6rem clamp(1rem, 3vw, 2.5rem) 2.9rem;
+    background: linear-gradient(var(--honey) 0 0) no-repeat 0 0 / 100% calc(100% - 2.4rem), url("../img/drips.svg") repeat-x 0 100% / 480px 64px;
+}
+.topbar__who { display: inline-flex; align-items: center; gap: .5rem; color: var(--ink); text-decoration: none; font: 700 1.05rem/1.1 var(--font-label); }
+.topbar__who:hover { color: var(--ink); text-decoration: underline; }
+.topbar__who small { display: block; font-weight: 500; font-size: .9rem; }
+.topbar__btn { display: inline-flex; align-items: center; gap: .4rem; min-height: 44px; padding: 0 .75rem; border: 2px solid var(--ink); border-radius: 3px; background: none; color: var(--ink); font: 700 1rem/1 var(--font-label); }
+.topbar__btn:hover { background: var(--ink); color: var(--honey); }
+.nav-toggle { display: none; margin-right: auto; }
+
+.shell__main { padding: 0 clamp(1rem, 3vw, 2.5rem) 4rem; max-width: 1400px; }
+
+/* ===== Каркас за гости ===== */
+.guest-bar { position: absolute; inset: 0 0 auto; z-index: 30; display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 1rem clamp(1rem, 4vw, 3rem); }
+.guest-bar nav { display: flex; gap: .85rem; align-items: center; }
+.guest-bar--dark .brand { color: var(--ink); }
+
+/* ===== Съобщения ===== */
+.notice { display: flex; align-items: center; gap: .7rem; margin: 0 0 1.25rem; padding: .75rem 1.1rem; background: var(--wax); border-left: 12px solid var(--meadow); font-weight: 700; animation: notice-in .5s var(--ease); }
+.notice--error { border-left-color: var(--poppy); }
+.notice .icon { color: var(--leaf); }
+.notice--error .icon { color: var(--poppy-dark); }
+@keyframes notice-in { from { opacity: 0; translate: 0 -12px; } }
+
+/* ===== Заглавие на страница ===== */
+.page-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 1rem 2rem; flex-wrap: wrap; margin: .25rem 0 1.5rem; color: var(--wax); }
+.page-head p { margin: .4rem 0 0; max-width: 62ch; color: var(--wax-dark); }
+.page-head__actions { display: flex; gap: .85rem; flex-wrap: wrap; }
+
+/* ===== Форми ===== */
+.field { margin-bottom: 1.1rem; min-width: 0; }
+.field > label, .filter-bar label { display: block; margin-bottom: .3rem; font: 700 1.05rem/1.2 var(--font-label); }
+.form-control, .form-select {
+    min-height: 46px; padding: .5rem .8rem; border: 2px solid var(--ink); border-radius: 3px;
+    background-color: var(--wax-light); color: var(--ink); font: 500 1.0625rem/1.3 var(--font-body);
+}
+.form-control:focus, .form-select:focus { border-color: var(--ink); background-color: #fff; color: var(--ink); box-shadow: 0 0 0 3px var(--honey); }
+.form-control.input-validation-error, .form-select.input-validation-error { border-color: var(--poppy-dark); box-shadow: inset 0 -4px 0 var(--poppy); }
+.form-check-input { width: 1.4em; height: 1.4em; margin-top: .1em; border: 2px solid var(--ink); border-radius: 3px; background-color: var(--wax-light); }
+.form-check { padding-left: 1.9em; }
+.form-check .form-check-input { margin-left: -1.9em; }
+.form-check-input:checked { background-color: var(--leaf); border-color: var(--ink); }
+.form-check-input:focus { border-color: var(--ink); box-shadow: 0 0 0 3px var(--honey); }
+.form-check-label { font: 700 1.05rem/1.6 var(--font-label); }
+.field-error { display: block; margin-top: .3rem; color: var(--poppy-dark); font-weight: 700; font-size: 1rem; line-height: 1.3; }
+.field-error:empty { display: none; }
+.field-hint { margin: .3rem 0 0; color: #6A513A; font-size: 1rem; line-height: 1.35; }
+form > .field-hint { margin: -.3rem 0 1.1rem; }
+.form-alert { color: var(--poppy-dark); font-weight: 700; }
+.form-alert ul { list-style: none; margin: 0 0 1.1rem; padding: .65rem .9rem; background: #F9D9CC; border-left: 8px solid var(--poppy); }
+.form-alert.validation-summary-valid { display: none; }
+.form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 1.25rem; }
+.field--full { grid-column: 1 / -1; }
+.form-actions { display: flex; gap: 1rem; flex-wrap: wrap; margin-top: .5rem; padding-bottom: 5px; }
+.form-card { max-width: 760px; }
+
+/* ===== Филтри ===== */
+.filter-bar { display: flex; flex-wrap: wrap; align-items: flex-end; gap: .85rem 1rem; margin-bottom: 1.25rem; color: var(--wax); }
+.filter-bar > div { flex: 1 1 170px; max-width: 280px; }
+.filter-bar > .filter-bar__buttons { flex: none; max-width: none; display: flex; gap: .75rem; }
+
+/* ===== Таблици ===== */
+.table-info { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .25rem 1rem; margin-bottom: .5rem; font: 700 1.05rem/1.4 var(--font-label); }
+.table-wrap { overflow-x: auto; }
+.honey-table { width: 100%; border-collapse: collapse; }
+.honey-table th { padding: .5rem .7rem; border-bottom: 3px solid var(--ink); font: 700 1.05rem/1.2 var(--font-label); text-align: left; vertical-align: bottom; white-space: nowrap; }
+.honey-table td { padding: .6rem .7rem; border-bottom: 2px dashed #D9BE86; vertical-align: middle; }
+.honey-table tbody tr:last-child td { border-bottom: 0; }
+.honey-table tbody tr { transition: background-color .2s; }
+.honey-table tbody tr:hover { background: #FCE7AE; }
+.honey-table .end { text-align: right; }
+.honey-table th a { display: inline-flex; align-items: center; gap: .25rem; color: inherit; text-decoration: none; }
+.honey-table th a:hover { text-decoration: underline; }
+.honey-table th .icon { width: 1em; height: 1em; }
+.row-actions { display: flex; justify-content: flex-end; gap: .35rem; }
+.icon-btn { display: inline-grid; place-items: center; width: 40px; height: 40px; border: 2px solid transparent; border-radius: 3px; background: none; color: var(--ink); }
+.icon-btn:hover { border-color: var(--ink); background: var(--honey); color: var(--ink); }
+.icon-btn--danger:hover { background: #EE8B79; }
+.icon-btn .icon { width: 22px; height: 22px; }
+
+.pager { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem 1.5rem; margin-top: .75rem; padding-top: .85rem; border-top: 3px solid var(--ink); }
+.pager ul { display: flex; flex-wrap: wrap; list-style: none; margin: 0; padding: 0; gap: 2px; }
+.pager .cell { width: 44px; height: 50px; font-size: 1.05rem; }
+.pager .cell .icon { width: 18px; height: 18px; }
+.pager .is-off { opacity: .35; pointer-events: none; }
+.pager form { display: flex; align-items: center; gap: .6rem; font: 700 1.05rem/1 var(--font-label); }
+.pager .form-select { width: auto; min-height: 44px; }
+
+/* ===== Точки: капка мед за плюс, пушек за минус ===== */
+.points { display: inline-flex; align-items: center; gap: .3rem; font: 800 1.15rem/1 var(--font-label); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.points::before { content: ""; width: 14px; height: 14px; border: 2px solid var(--ink); }
+.points--plus { color: #7A4300; }
+.points--plus::before { background: var(--honey); border-radius: 0 55% 55% 55%; rotate: 45deg; }
+.points--minus { color: var(--poppy-dark); }
+.points--minus::before { background: #A79A8C; border-radius: 50%; }
+
+/* ===== Статус: висящ етикет ===== */
+.tag { display: inline-flex; align-items: center; gap: .4rem; padding: .3rem .75rem .3rem 1.5rem; background: var(--tag, var(--wax-dark)); color: var(--tag-ink, var(--ink)); font: 700 1rem/1.2 var(--font-label); white-space: nowrap; clip-path: polygon(12px 0, 100% 0, 100% 100%, 12px 100%, 0 50%); position: relative; }
+.tag::before { content: ""; position: absolute; left: 11px; top: calc(50% - 3px); width: 6px; height: 6px; border-radius: 50%; background: var(--wax); }
+.tag--calculated { --tag: var(--honey); }
+.tag--approved { --tag: var(--leaf); --tag-ink: var(--wax); }
+.tag--paid { --tag: var(--ink); --tag-ink: var(--honey); }
+.tag--rejected { --tag: var(--poppy-dark); --tag-ink: var(--wax); }
+.tag--off { --tag: #C9B79C; }
+
+/* ===== Празен списък ===== */
+.empty { display: grid; justify-items: center; gap: .5rem; padding: 1.5rem 1rem 2rem; text-align: center; }
+.empty img { width: 190px; height: auto; }
+.empty p { margin: 0; max-width: 46ch; }
+
+/* ===== Вход и регистрация ===== */
+.gate { min-height: 100vh; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 480px); gap: 3rem; align-items: center; justify-content: center; max-width: 1180px; margin: auto; padding: 6.5rem clamp(1rem, 4vw, 3rem) 3rem; }
+.gate--wide { grid-template-columns: minmax(0, 1fr) minmax(0, 640px); }
+.gate__art { position: relative; }
+.gate__art > img:first-child { width: 100%; max-width: 560px; height: auto; display: block; }
+.gate__bee { position: absolute; width: 22%; animation: hover-bee 5s ease-in-out infinite; }
+.gate__bee--a { left: 2%; top: 4%; }
+.gate__bee--b { right: 4%; top: 22%; width: 16%; animation-delay: -2.2s; animation-duration: 6.5s; }
+.gate__card form { margin-top: 1.25rem; }
+.gate__switch { margin: 1.4rem 0 .25rem; text-align: center; }
+@keyframes hover-bee { 0%, 100% { transform: translate(0, 0) rotate(-3deg); } 50% { transform: translate(14px, -20px) rotate(4deg); } }
+
+/* ===== Телефон и таблет ===== */
+@media (max-width: 991.98px) {
+    .shell { display: block; }
+    .nav-toggle { display: inline-flex; }
+    .comb-nav { display: none; position: fixed; inset: 0; height: auto; padding: 1.25rem; background: var(--hive) url("../img/comb-pattern.svg") 0 0 / 104px 180px; z-index: 60; }
+    .nav-open .comb-nav { display: block; }
+    .nav-open { overflow: hidden; }
+    .comb { --w: min(34vw, 150px); margin: 2rem auto 0; }
+    .comb .cell { font-size: 1.15rem; }
+    .comb .cell .icon { width: 36px; height: 36px; }
+    .nav-close { display: inline-grid !important; }
+    .gate, .gate--wide { grid-template-columns: minmax(0, 560px); padding-top: 5.5rem; gap: 1rem; }
+    .gate__art { width: min(56vw, 250px); margin: auto; }
+}
+.nav-close { display: none; position: absolute; right: 1.25rem; top: 1.1rem; place-items: center; width: 46px; height: 46px; border: 2px solid var(--wax); border-radius: 3px; background: none; color: var(--wax); }
+
+@media (max-width: 767.98px) {
+    .form-grid { grid-template-columns: minmax(0, 1fr); }
+    .filter-bar > div { max-width: none; flex-basis: 100%; }
+    .label-card { padding: 0; }
+    /* Всеки ред от таблицата става отделна карта; надписите идват от data-label. */
+    .honey-table thead { display: none; }
+    .honey-table, .honey-table tbody, .honey-table tr, .honey-table td { display: block; width: 100%; }
+    .honey-table tr { padding: .75rem 0; border-bottom: 3px solid var(--ink); }
+    .honey-table tr:last-child { border-bottom: 0; }
+    .honey-table td, .honey-table .end { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; padding: .25rem 0; border: 0; text-align: right; }
+    .honey-table td::before { content: attr(data-label); font: 700 1rem/1.4 var(--font-label); color: #6A513A; text-align: left; }
+    .honey-table td.row-actions { justify-content: flex-end; }
+    .honey-table td.row-actions::before { content: none; }
+    .icon-btn { width: 46px; height: 46px; border-color: var(--ink); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
 }
