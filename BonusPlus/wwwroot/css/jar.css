@@ -28,6 +28,9 @@
 .shelf a:hover .jar { translate: 0 -8px; rotate: -2deg; }
 .shelf__info { position: absolute; top: calc(100% + 24px); left: 0; right: 0; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: .2rem .7rem; }
 .shelf__year { font: 400 1.35rem/1 var(--font-display); }
+/* Тъмният етикет „Изплатен“ не личи на тъмния фон, затова тук цветовете му са разменени. */
+.shelf .tag--paid { --tag: var(--wax); --tag-ink: var(--ink); }
+.shelf .tag--paid::before { background: var(--ink); }
 
 /* ===== Детайли на бонуса ===== */
 .bonus { display: grid; grid-template-columns: minmax(220px, 330px) minmax(0, 1fr); gap: 2rem 2.5rem; align-items: start; }
@@ -51,6 +54,7 @@
 .honey-bar { display: inline-block; width: 84px; height: 12px; margin-right: .5rem; border: 2px solid var(--ink); vertical-align: middle; background: linear-gradient(var(--honey) 0 0) no-repeat 0 0 / calc(var(--level) * 100%) 100%, var(--wax-light); }
 .money small { display: block; font-weight: 500; font-size: .95rem; color: #6A513A; }
 
+@media (max-width: 1199.98px) { .bonus { grid-template-columns: 220px minmax(0, 1fr); gap: 1.5rem; } }
 @media (max-width: 991.98px) {
     .bonus { grid-template-columns: minmax(0, 1fr); }
     .bonus__jar { position: static; width: min(70vw, 280px); margin: auto; }

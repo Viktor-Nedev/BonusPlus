@@ -104,8 +104,8 @@ else
                         <tr>
                             <th>Служител</th>
                             <th>Година</th>
-                            <th class="end">Цел</th>
-                            <th class="end">Резултат</th>
+                            <th class="end extra">Цел</th>
+                            <th class="end extra">Резултат</th>
                             <th>Изпълнение</th>
                             <th>Точки</th>
                             <th class="end">Бонус</th>
@@ -120,8 +120,8 @@ else
                             <tr>
                                 <td data-label="Служител"><a asp-action="Details" asp-route-id="@bonus.Id">@bonus.Employee.FullName</a></td>
                                 <td data-label="Година"><span class="num">@bonus.Year</span></td>
-                                <td data-label="Цел" class="end"><span class="num">@bonus.Target.ToNumber()</span></td>
-                                <td data-label="Резултат" class="end"><span class="num">@bonus.Result.ToNumber()</span></td>
+                                <td data-label="Цел" class="end extra"><span class="num">@bonus.Target.ToNumber()</span></td>
+                                <td data-label="Резултат" class="end extra"><span class="num">@bonus.Result.ToNumber()</span></td>
                                 <td data-label="Изпълнение"><span class="num"><span class="honey-bar" style="--level: @level"></span>@bonus.CompletionPercent.ToPercent()</span></td>
                                 <td data-label="Точки"><partial name="_Points" model="bonus.BehaviorPoints" /></td>
                                 <td data-label="Бонус" class="end"><span class="num money">@bonus.BonusAmount.ToLeva()<small>@bonus.BonusAmount.ToEuroText()</small></span></td>

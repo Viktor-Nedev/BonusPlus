@@ -158,7 +158,7 @@ form > .field-hint { margin: -.3rem 0 1.1rem; }
 
 /* ===== Таблици ===== */
 .table-info { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .25rem 1rem; margin-bottom: .5rem; font: 700 1.05rem/1.4 var(--font-label); }
-.table-wrap { overflow-x: auto; }
+.table-wrap { overflow-x: auto; position: relative; }
 .honey-table { width: 100%; border-collapse: collapse; }
 .honey-table th { padding: .5rem .7rem; border-bottom: 3px solid var(--ink); font: 700 1.05rem/1.2 var(--font-label); text-align: left; vertical-align: bottom; white-space: nowrap; }
 .honey-table td { padding: .6rem .7rem; border-bottom: 2px dashed #D9BE86; vertical-align: middle; }
@@ -244,10 +244,13 @@ form > .field-hint { margin: -.3rem 0 1.1rem; }
 }
 .nav-close { display: none; position: absolute; right: 1.25rem; top: 1.1rem; place-items: center; width: 46px; height: 46px; border: 2px solid var(--wax); border-radius: 3px; background: none; color: var(--wax); }
 
-@media (max-width: 767.98px) {
-    .form-grid { grid-template-columns: minmax(0, 1fr); }
-    .filter-bar > div { max-width: none; flex-basis: 100%; }
-    .label-card { padding: 0; }
+/* На малък лаптоп колоните, които ги има и в детайлите, се скриват, за да се събере таблицата. */
+@media (min-width: 1200px) and (max-width: 1359.98px) {
+    .honey-table th, .honey-table td { padding-inline: .45rem; }
+    .honey-table .extra { display: none; }
+}
+
+@media (max-width: 1199.98px) {
     /* Всеки ред от таблицата става отделна карта; надписите идват от data-label. */
     .honey-table thead { display: none; }
     .honey-table, .honey-table tbody, .honey-table tr, .honey-table td { display: block; width: 100%; }
@@ -257,6 +260,18 @@ form > .field-hint { margin: -.3rem 0 1.1rem; }
     .honey-table td::before { content: attr(data-label); font: 700 1rem/1.4 var(--font-label); color: #6A513A; text-align: left; }
     .honey-table td.row-actions { justify-content: flex-end; }
     .honey-table td.row-actions::before { content: none; }
+}
+
+/* На таблет полетата в картата са в две колони. */
+@media (min-width: 640px) and (max-width: 1199.98px) {
+    .honey-table tr { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 2.5rem; }
+    .honey-table td.row-actions { grid-column: 1 / -1; }
+}
+
+@media (max-width: 767.98px) {
+    .form-grid { grid-template-columns: minmax(0, 1fr); }
+    .filter-bar > div { max-width: none; flex-basis: 100%; }
+    .label-card { padding: 0; }
     .icon-btn { width: 46px; height: 46px; border-color: var(--ink); }
 }
 
