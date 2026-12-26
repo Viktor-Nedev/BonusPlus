@@ -1,0 +1,139 @@
+@using BonusPlus.Services
+@model BonusPlus.ViewModels.AnnualBonus.AnnualBonusDetailsViewModel
+@{
+    AnnualBonus bonus = Model.Bonus;
+    bool isAdministrator = User.IsInRole(RoleNames.Administrator);
+    bool isEmployee = User.IsInRole(RoleNames.Employee);
+    ViewData["Title"] = $"Бонус за {bonus.Year} г.";
+
+    // Същите правила като в BonusCalculator, но показани стъпка по стъпка.
+    bool isBelowMinimum = bonus.CompletionPercent < BonusCalculator.MinCompletion;
+    decimal counted = Math.Min(BonusCalculator.CalculateCompletion(bonus.Target, bonus.Result), BonusCalculator.MaxCompletion);
+    decimal fromTarget = bonus.BaseAmount * counted / 100;
+    decimal fromPoints = bonus.BehaviorPoints * BonusCalculator.PointValue;
+}
+
+<div class="page-head on-dark">
+    <div>
+        <h1>@ViewData["Title"]</h1>
+        <p>@bonus.Employee.FullName, отдел „@bonus.Employee.Department.GetDisplayName()“</p>
+    </div>
+    <div class="page-head__actions">
+        <a asp-action="Index" class="btn-wax"><svg class="icon" aria-hidden="true"><use href="/img/icons.svg#arrow-left"></use></svg>Към списъка</a>
+        @if (isAdministrator && !bonus.IsLocked)
+        {
+            <a asp-action="Update" asp-route-id="@bonus.Id" class="btn-honey"><svg class="icon" aria-hidden="true"><use href="/img/icons.svg#edit"></use></svg>Редактирай</a>
+        }
+    </div>
+</div>
+
+<div class="bonus">
+    <div class="bonus__jar">
+        <partial name="_Jar" model="@(new JarViewModel { Percent = bonus.CompletionPercent, Text = bonus.BonusAmount.ToLeva(), SubText = bonus.BonusAmount.ToEuroText(), ShowScale = true })" />
+    </div>
+
+    <div class="bonus__body">
+        <section class="label-card">
+            <div class="table-info">
+                <h2>Как се получи сумата</h2>
+                <partial name="_Status" model="bonus.Status" />
+            </div>
+            <ol class="steps">
+                <li>
+                    <span class="num">@bonus.Result.ToNumber() / @bonus.Target.ToNumber() × 100 = @bonus.CompletionPercent.ToPercent()</span>
+                    <p>
+                        Изпълнение на годишната цел.
+                        @if (isBelowMinimum)
+                        {
+                            <strong>Под 70% няма бонус, независимо от точките.</strong>
+                        }
+                        else if (bonus.CompletionPercent > BonusCalculator.MaxCompletion)
+                        {
+                            <strong>Над 120% се брои за 120%.</strong>
+                        }
+                    </p>
+                </li>
+                @if (!isBelowMinimum)
+                {
+                    <li>
+                        <span class="num">@bonus.BaseAmount.ToLeva() × @counted.ToPercent() = @fromTarget.ToLeva()</span>
+                        <p>Базовата сума според изпълнението.</p>
+                    </li>
+                    <li>
+                        <span class="num">@bonus.BehaviorPoints точки × 10 лв. = @fromPoints.ToLeva()</span>
+                        <p>Точките за поведение от всички събития през годината.</p>
+                    </li>
+                }
+                <li class="total">
+                    <span class="num">Бонус: @bonus.BonusAmount.ToLeva()</span>
+                    <p>
+                        @if (!isBelowMinimum && fromTarget + fromPoints < 0)
+                        {
+                            @:Сборът е отрицателен, затова бонусът е 0.
+                        }
+                        else
+                        {
+                            @:Равностойност: @bonus.BonusAmount.ToEuroText()
+                        }
+                    </p>
+                </li>
+            </ol>
+        </section>
+
+        @if (Model.NextStatuses.Count > 0)
+        {
+            <section class="label-card">
+                <h2>Промяна на статуса</h2>
+                <p class="lead-text">След одобрение бонусът и събитията за @bonus.Year г. се заключват.</p>
+                <form method="post" asp-action="ChangeStatus" asp-route-id="@bonus.Id" class="status-form">
+                    <div>
+                        <label for="status">Нов статус</label>
+                        <select id="status" name="status" class="form-select">
+                            @foreach (var status in Model.NextStatuses)
+                            {
+                                <option value="@((int)status)">@status.GetDisplayName()</option>
+                            }
+                        </select>
+                    </div>
+                    <button type="submit" class="btn-honey">Смени статуса</button>
+                </form>
+            </section>
+        }
+
+        <section class="label-card">
+            <h2>Събития през @bonus.Year г.</h2>
+            @if (Model.WorkEvents.Count == 0)
+            {
+                <partial name="_Empty" model="@("Няма записани събития за тази година.")" />
+            }
+            else
+            {
+                <div class="table-wrap">
+                    <table class="honey-table">
+                        <thead>
+                            <tr>
+                                <th>Дата</th>
+                                <th>Събитие</th>
+                                <th class="end">Количество</th>
+                                <th>Точки</th>
+                                <th>Въведено от</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var workEvent in Model.WorkEvents)
+                            {
+                                <tr>
+                                    <td data-label="Дата"><span class="num">@workEvent.Date.ToString("dd.MM.yyyy")</span></td>
+                                    <td data-label="Събитие">@workEvent.EventType.Name</td>
+                                    <td data-label="Количество" class="end"><span class="num">@workEvent.Quantity</span></td>
+                                    <td data-label="Точки"><partial name="_Points" model="workEvent.TotalPoints" /></td>
+                                    <td data-label="Въведено от">@workEvent.CreatedBy.FullName</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </section>
+    </div>
+</div>

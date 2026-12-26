@@ -1,0 +1,147 @@
+@using BonusPlus.Services
+@using System.Globalization
+@model BonusPlus.ViewModels.AnnualBonus.AnnualBonusTableViewModel
+@{
+    bool isAdministrator = User.IsInRole(RoleNames.Administrator);
+    bool isEmployee = User.IsInRole(RoleNames.Employee);
+    ViewData["Title"] = isEmployee ? "Моите бонуси" : "Годишни бонуси";
+}
+
+<div class="page-head on-dark">
+    <div>
+        <h1>@ViewData["Title"]</h1>
+        <p>
+            @if (isEmployee)
+            {
+                @:Всеки буркан е една година. Колкото по-близо сте до целта, толкова повече мед има в него.
+            }
+            else if (isAdministrator)
+            {
+                @:Въведете целта и резултата, а системата добавя точките от събитията и изчислява сумата.
+            }
+            else
+            {
+                @:Бонусите на служителите от вашия отдел.
+            }
+        </p>
+    </div>
+    @if (isAdministrator)
+    {
+        <div class="page-head__actions">
+            <a asp-action="Create" class="btn-honey"><svg class="icon" aria-hidden="true"><use href="/img/icons.svg#plus"></use></svg>Създай бонус</a>
+        </div>
+    }
+</div>
+
+@if (isEmployee)
+{
+    if (Model.Data.Count == 0)
+    {
+        <section class="label-card">
+            <partial name="_Empty" model="@("Още нямате изчислен бонус. Той се появява тук, когато администраторът въведе годишната ви цел и резултата.")" />
+        </section>
+    }
+    else
+    {
+        <ul class="shelf">
+            @foreach (var bonus in Model.Data)
+            {
+                <li>
+                    <a asp-action="Details" asp-route-id="@bonus.Id">
+                        <partial name="_Jar" model="@(new JarViewModel { Id = $"jar-{bonus.Id}", Percent = bonus.CompletionPercent, Text = bonus.BonusAmount.ToLeva(), SubText = bonus.BonusAmount.ToEuroText() })" />
+                        <span class="shelf__info">
+                            <span class="shelf__year">@bonus.Year</span>
+                            <partial name="_Status" model="bonus.Status" />
+                        </span>
+                    </a>
+                </li>
+            }
+        </ul>
+    }
+}
+else
+{
+    <form method="get" asp-action="Index" class="filter-bar on-dark">
+        <div>
+            <label asp-for="EmployeeId"></label>
+            <select asp-for="EmployeeId" asp-items="Model.Employees" class="form-select">
+                <option value="">Всички служители</option>
+            </select>
+        </div>
+        <div>
+            <label asp-for="Year"></label>
+            <select asp-for="Year" asp-items="DropdownHelper.GetYearList()" class="form-select">
+                <option value="">Всички години</option>
+            </select>
+        </div>
+        <div>
+            <label asp-for="Status"></label>
+            <select asp-for="Status" asp-items="EnumHelper.GetList<BonusStatus>()" class="form-select">
+                <option value="">Всички статуси</option>
+            </select>
+        </div>
+        <div class="filter-bar__buttons">
+            <button type="submit" class="btn-honey">Филтрирай</button>
+            <a asp-action="Index" class="btn-wax">Изчисти</a>
+        </div>
+    </form>
+
+    <section class="label-card">
+        <div class="table-info">
+            <span>Намерени: @Model.RecordsTotal</span>
+            <span>Страница @Model.PageNumber от @Model.TotalPages</span>
+        </div>
+
+        @if (Model.Data.Count == 0)
+        {
+            <partial name="_Empty" model="@("Няма бонуси, които отговарят на филтъра.")" />
+        }
+        else
+        {
+            <div class="table-wrap">
+                <table class="honey-table">
+                    <thead>
+                        <tr>
+                            <th>Служител</th>
+                            <th>Година</th>
+                            <th class="end">Цел</th>
+                            <th class="end">Резултат</th>
+                            <th>Изпълнение</th>
+                            <th>Точки</th>
+                            <th class="end">Бонус</th>
+                            <th>Статус</th>
+                            <th><span class="visually-hidden">Действия</span></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var bonus in Model.Data)
+                        {
+                            string level = Math.Clamp(bonus.CompletionPercent / BonusCalculator.MaxCompletion, 0, 1).ToString("0.###", CultureInfo.InvariantCulture);
+                            <tr>
+                                <td data-label="Служител"><a asp-action="Details" asp-route-id="@bonus.Id">@bonus.Employee.FullName</a></td>
+                                <td data-label="Година"><span class="num">@bonus.Year</span></td>
+                                <td data-label="Цел" class="end"><span class="num">@bonus.Target.ToNumber()</span></td>
+                                <td data-label="Резултат" class="end"><span class="num">@bonus.Result.ToNumber()</span></td>
+                                <td data-label="Изпълнение"><span class="num"><span class="honey-bar" style="--level: @level"></span>@bonus.CompletionPercent.ToPercent()</span></td>
+                                <td data-label="Точки"><partial name="_Points" model="bonus.BehaviorPoints" /></td>
+                                <td data-label="Бонус" class="end"><span class="num money">@bonus.BonusAmount.ToLeva()<small>@bonus.BonusAmount.ToEuroText()</small></span></td>
+                                <td data-label="Статус"><partial name="_Status" model="bonus.Status" /></td>
+                                <td class="row-actions">
+                                    <a asp-action="Details" asp-route-id="@bonus.Id" class="icon-btn" title="Детайли" aria-label="Детайли за бонуса на @bonus.Employee.FullName"><svg class="icon" aria-hidden="true"><use href="/img/icons.svg#eye"></use></svg></a>
+                                    @if (isAdministrator && !bonus.IsLocked)
+                                    {
+                                        <a asp-action="Update" asp-route-id="@bonus.Id" class="icon-btn" title="Редактиране" aria-label="Редактиране на бонуса на @bonus.Employee.FullName"><svg class="icon" aria-hidden="true"><use href="/img/icons.svg#edit"></use></svg></a>
+                                        <form method="post" asp-action="Delete" asp-route-id="@bonus.Id" data-confirm="Наистина ли искате да изтриете бонуса на @bonus.Employee.FullName за @bonus.Year г.?">
+                                            <button type="submit" class="icon-btn icon-btn--danger" title="Изтриване" aria-label="Изтриване на бонуса на @bonus.Employee.FullName"><svg class="icon" aria-hidden="true"><use href="/img/icons.svg#trash"></use></svg></button>
+                                        </form>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+            <partial name="_Pager" model="Model" />
+        }
+    </section>
+}

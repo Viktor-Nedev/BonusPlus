@@ -1,0 +1,49 @@
+@model BonusPlus.ViewModels.AnnualBonus.AnnualBonusViewModel
+@{
+    bool isUpdate = Model.Id != null;
+}
+
+<div class="page-head"><h1>@ViewData["Title"]</h1></div>
+
+<section class="label-card form-card">
+    <form asp-action="@(isUpdate ? "Update" : "Create")" method="post">
+        <input type="hidden" asp-for="Id" />
+        <div asp-validation-summary="ModelOnly" class="form-alert" role="alert"></div>
+
+        <div class="form-grid">
+            <div class="field">
+                <label asp-for="EmployeeId"></label>
+                <select asp-for="EmployeeId" asp-items="Model.Employees" class="form-select">
+                    <option value="">Изберете служител</option>
+                </select>
+                <span asp-validation-for="EmployeeId" class="field-error"></span>
+            </div>
+            <div class="field">
+                <label asp-for="Year"></label>
+                <select asp-for="Year" asp-items="DropdownHelper.GetYearList()" class="form-select"></select>
+                <span asp-validation-for="Year" class="field-error"></span>
+            </div>
+            <div class="field">
+                <label asp-for="Target"></label>
+                <input asp-for="Target" type="number" step="0.01" class="form-control" />
+                <span asp-validation-for="Target" class="field-error"></span>
+            </div>
+            <div class="field">
+                <label asp-for="Result"></label>
+                <input asp-for="Result" type="number" step="0.01" class="form-control" />
+                <span asp-validation-for="Result" class="field-error"></span>
+            </div>
+            <div class="field field--full">
+                <label asp-for="BaseAmount"></label>
+                <input asp-for="BaseAmount" type="number" step="0.01" class="form-control" />
+                <span asp-validation-for="BaseAmount" class="field-error"></span>
+            </div>
+        </div>
+
+        <p class="field-hint">Изпълнението, точките за поведение и размерът на бонуса се изчисляват при записа.</p>
+        <div class="form-actions">
+            <button type="submit" class="btn-honey">@(isUpdate ? "Преизчисли" : "Изчисли бонуса")</button>
+            <a asp-action="Index" class="btn-wax">Към списъка</a>
+        </div>
+    </form>
+</section>

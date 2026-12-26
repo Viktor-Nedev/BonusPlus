@@ -1,0 +1,34 @@
+@model JarViewModel
+@* Буркан, който се пълни според изпълнението на целта. Нивото идва от променливата --level. *@
+<svg class="jar" viewBox="0 0 @(Model.ShowScale ? 262 : 200) 250" style="--level: @Model.Level" role="img" aria-label="@Model.Text, изпълнение @Model.Percent.ToPercent()">
+    <defs>
+        <clipPath id="clip-@Model.Id"><path d="M50 46h100c0 16 32 18 32 46v124c0 14-8 22-22 22H40c-14 0-22-8-22-22V92c0-28 32-30 32-46z" /></clipPath>
+    </defs>
+    <path class="jar__glass" d="M50 46h100c0 16 32 18 32 46v124c0 14-8 22-22 22H40c-14 0-22-8-22-22V92c0-28 32-30 32-46z" />
+    <g clip-path="url(#clip-@Model.Id)">
+        <g class="jar__honey">
+            <path class="jar__wave" d="M-100 72q12.500-8 25 0t25 0 25 0 25 0 25 0 25 0 25 0 25 0 25 0 25 0 25 0 25 0v180h-300z" />
+            <path class="jar__marks" d="M30 100q3 22 0 44q-3-22 0-44zM38 88q2 12 0 24q-2-12 0-24zM166 130q4 34 0 68q-4-34 0-68zM156 160q3 24 0 48q-3-24 0-48zM172 190q3 16 0 32q-3-16 0-32z" />
+        </g>
+        <path class="jar__shine" d="M30 100c0-16 14-18 22-30-4 18-14 24-14 44v80c0 8-8 8-8 0z" />
+    </g>
+    <path class="jar__line" d="M50 46h100c0 16 32 18 32 46v124c0 14-8 22-22 22H40c-14 0-22-8-22-22V92c0-28 32-30 32-46z" />
+    <path class="jar__lid" d="M42 10h116a5 5 0 0 1 5 5v26a5 5 0 0 1-5 5H42a5 5 0 0 1-5-5V15a5 5 0 0 1 5-5z" />
+    <path class="jar__grooves" d="M52 16v24M66 16v24M80 16v24M94 16v24M108 16v24M122 16v24M136 16v24M150 16v24" />
+    <path class="jar__label" d="M34 140h132v62H34z" />
+    <path class="jar__label-line" d="M39 145h122v52H39z" />
+    <text class="jar__text" x="100" y="@(Model.SubText == null ? 179 : 170)">@Model.Text</text>
+    @if (Model.SubText != null)
+    {
+        <g><text class="jar__subtext" x="100" y="189">@Model.SubText</text></g>
+    }
+    @if (Model.ShowScale)
+    {
+        <g class="jar__scale">
+            <path d="M190 72h10M190 98.700h10M190 138.700h10" />
+            <text x="206" y="77">120%</text>
+            <text x="206" y="104">100%</text>
+            <text x="206" y="144">70%</text>
+        </g>
+    }
+</svg>

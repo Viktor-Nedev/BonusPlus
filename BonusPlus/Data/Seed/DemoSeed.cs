@@ -1,6 +1,7 @@
 using BonusPlus.Common.Constants;
 using BonusPlus.Common.Enums;
 using BonusPlus.Data.Entities;
+using BonusPlus.Services;
 using Microsoft.AspNetCore.Identity;
 
 namespace BonusPlus.Data.Seed
@@ -65,6 +66,9 @@ namespace BonusPlus.Data.Seed
 
             AddEvents(context, teams, eventTypes.Where(t => t.IsActive).ToList());
             context.SaveChanges();
+
+            AddBonuses(context, new BonusService(context), teams.Values.SelectMany(employees => employees).ToList());
+            context.SaveChanges();
         }
 
         private static async Task<ApplicationUser> CreateUser(UserManager<ApplicationUser> userManager, string emailName,
@@ -121,6 +125,44 @@ namespace BonusPlus.Data.Seed
                     }
                 }
             }
+        }
+
+        // Бонуси за последните две години, така че да има пример за всеки статус.
+        private static void AddBonuses(ApplicationDbContext context, BonusService bonusService, List<ApplicationUser> employees)
+        {
+            int thisYear = DateTime.Today.Year;
+            decimal[] results = { 180000, 236000, 131000, 205000, 158000, 260000, 199000, 171000, 149000 };
+            BonusStatus[] statuses =
+            {
+                BonusStatus.Paid, BonusStatus.Paid, BonusStatus.Rejected,
+                BonusStatus.Paid, BonusStatus.Approved, BonusStatus.Paid,
+                BonusStatus.Approved, BonusStatus.Paid, BonusStatus.Calculated,
+            };
+
+            for (int i = 0; i < employees.Count; i++)
+            {
+                AddBonus(context, bonusService, employees[i], thisYear - 1, results[i], statuses[i]);
+
+                // За текущата година са въведени само част от бонусите.
+                if (i % 2 == 0)
+                    AddBonus(context, bonusService, employees[i], thisYear, results[i] + 14000, BonusStatus.Calculated);
+            }
+        }
+
+        private static void AddBonus(ApplicationDbContext context, BonusService bonusService,
+            ApplicationUser employee, int year, decimal result, BonusStatus status)
+        {
+            var bonus = new AnnualBonus
+            {
+                EmployeeId = employee.Id,
+                Year = year,
+                Target = 200000,
+                Result = result,
+                BaseAmount = 1000,
+                Status = status,
+            };
+            bonusService.Calculate(bonus);
+            context.AnnualBonuses.Add(bonus);
         }
     }
 }

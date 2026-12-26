@@ -1,0 +1,87 @@
+/* ===== Бурканът с мед =====
+   Вътрешността е висока 160 единици: от 78 (120%) до 238 (0%). */
+.jar { --level: 0; display: block; width: 100%; height: auto; overflow: visible; }
+.jar__glass { fill: #FBEFD0; }
+.jar__honey { transform: translateY(calc((1 - var(--level)) * 160px)); animation: jar-fill 1.6s var(--ease) backwards; transition: transform .6s var(--ease); }
+.jar__wave { fill: var(--honey); animation: jar-wave 5s linear infinite; }
+.jar__marks { fill: var(--amber); }
+.jar__shine { fill: var(--wax-light); opacity: .75; }
+.jar__line { fill: none; stroke: var(--ink); stroke-width: 6; }
+.jar__lid { fill: var(--poppy); stroke: var(--ink); stroke-width: 5; }
+.jar__grooves { stroke: var(--ink); stroke-width: 2.500; stroke-linecap: round; }
+.jar__label { fill: var(--wax); stroke: var(--ink); stroke-width: 3; }
+.jar__label-line { fill: none; stroke: var(--ink); stroke-width: 1; }
+.jar__text { font: 800 23px var(--font-label); text-anchor: middle; fill: var(--ink); font-variant-numeric: tabular-nums; }
+.jar__subtext { font: 600 14px var(--font-label); text-anchor: middle; fill: var(--ink); }
+.jar__scale path { stroke: currentColor; stroke-width: 2.500; stroke-linecap: round; }
+.jar__scale text { font: 700 17px var(--font-label); fill: currentColor; }
+@keyframes jar-fill { from { transform: translateY(170px); } }
+@keyframes jar-wave { to { transform: translateX(100px); } }
+
+/* ===== Рафтът с буркани на служителя ===== */
+.shelf { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 2.5rem 0; list-style: none; margin: 1rem 0 0; padding: 0; }
+.shelf li { position: relative; padding: 0 1.25rem 92px; }
+.shelf li::after { content: ""; position: absolute; left: 0; right: 0; bottom: 74px; height: 18px; background: repeating-linear-gradient(91deg, var(--wood) 0 38px, #7C4A1E 38px 41px); border-block: 3px solid #150B05; }
+.shelf a { display: block; position: relative; z-index: 1; color: var(--wax); text-decoration: none; }
+.shelf .jar { max-width: 190px; margin: auto; margin-bottom: -4px; transition: translate .35s var(--ease), rotate .35s var(--ease); transform-origin: 50% 100%; }
+.shelf a:hover .jar { translate: 0 -8px; rotate: -2deg; }
+.shelf__info { position: absolute; top: calc(100% + 24px); left: 0; right: 0; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: .2rem .7rem; }
+.shelf__year { font: 400 1.35rem/1 var(--font-display); }
+
+/* ===== Детайли на бонуса ===== */
+.bonus { display: grid; grid-template-columns: minmax(220px, 330px) minmax(0, 1fr); gap: 2rem 2.5rem; align-items: start; }
+.bonus__jar { color: var(--wax); position: sticky; top: 1.5rem; }
+.bonus__euro { margin: .9rem 0 0; padding-right: 23%; text-align: center; font: 700 1.2rem/1.2 var(--font-label); }
+.bonus__body { display: grid; gap: 1.5rem; }
+
+.steps { list-style: none; counter-reset: step; margin: 1.1rem 0 .25rem; padding: 0; display: grid; gap: 1rem; }
+.steps li { counter-increment: step; display: grid; grid-template-columns: 46px minmax(0, 1fr); gap: .2rem 1rem; align-items: start; }
+.steps li::before { content: counter(step); grid-row: span 2; display: grid; place-items: center; width: 46px; height: 53px; clip-path: var(--hexagon); background: var(--honey); font: 400 1.15rem/1 var(--font-display); }
+.steps .num { font-size: 1.3rem; line-height: 1.3; white-space: normal; }
+.steps p { margin: 0; }
+.steps .total { padding-top: 1rem; border-top: 3px solid var(--ink); }
+.steps .total .num { font-size: 1.6rem; }
+
+.status-form { display: flex; flex-wrap: wrap; align-items: flex-end; gap: .85rem 1rem; margin-top: .9rem; padding-bottom: 5px; }
+.status-form > div { flex: 0 1 240px; }
+.status-form label { display: block; margin-bottom: .3rem; font: 700 1.05rem/1.2 var(--font-label); }
+
+/* Тънка лента с мед за изпълнението в списъка. */
+.honey-bar { display: inline-block; width: 84px; height: 12px; margin-right: .5rem; border: 2px solid var(--ink); vertical-align: middle; background: linear-gradient(var(--honey) 0 0) no-repeat 0 0 / calc(var(--level) * 100%) 100%, var(--wax-light); }
+.money small { display: block; font-weight: 500; font-size: .95rem; color: #6A513A; }
+
+@media (max-width: 991.98px) {
+    .bonus { grid-template-columns: minmax(0, 1fr); }
+    .bonus__jar { position: static; width: min(70vw, 280px); margin: auto; }
+}
+
+/* ===== Справки ===== */
+.year-form { display: flex; align-items: center; gap: .7rem; font: 700 1.05rem/1 var(--font-label); }
+.year-form .form-select { width: 120px; }
+.report { margin-bottom: 1.75rem; }
+.report__grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1.5rem 2.5rem; align-items: end; margin-top: 1rem; }
+
+/* Прави стъкла с еднаква ширина: височината на меда е точно пропорционална на сумата. */
+.jars { display: flex; align-items: end; gap: .5rem; list-style: none; margin: 0; padding: 0 0 0; }
+.jars__item { flex: 1 1 0; min-width: 0; display: grid; justify-items: center; gap: .5rem; text-align: center; font: 700 1rem/1.2 var(--font-label); }
+.jars__value { font-size: 1.1rem; font-variant-numeric: tabular-nums; }
+.jars__glass { position: relative; display: flex; align-items: flex-end; width: min(100%, 92px); height: 210px; margin-top: 14px; border: 3px solid var(--ink); border-radius: 6px 6px 12px 12px; background: var(--wax-light); }
+.jars__glass::before { content: ""; position: absolute; left: 4px; right: 4px; top: -17px; height: 14px; border: 3px solid var(--ink); border-radius: 3px 3px 0 0; background: var(--poppy); }
+.jars__honey { display: block; width: 100%; background: var(--honey); border-top: 3px solid var(--amber); border-radius: 4px 4px 8px 8px; transform-origin: 50% 100%; animation: jars-fill 1.1s var(--ease) backwards; }
+.jars__honey[style="height: 0%"] { border: 0; }
+.jars__item:hover .jars__honey { background: var(--amber); }
+.jars__item:hover .jars__value { text-decoration: underline; text-underline-offset: .2em; }
+@keyframes jars-fill { from { transform: scaleY(0); } }
+
+.medal { display: inline-grid; place-items: center; width: 38px; height: 44px; clip-path: var(--hexagon); background: var(--wax-dark); font: 800 1.1rem/1 var(--font-label); }
+.medal--1 { background: var(--honey); }
+.medal--2 { background: #C9B79C; }
+.medal--3 { background: #DE9A5B; }
+
+@media (max-width: 1199.98px) { .report__grid { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 575.98px) {
+    .jars { gap: .3rem; }
+    .jars__value { font-size: .92rem; }
+    .jars__item { font-size: .9rem; }
+    .jars__glass { height: 160px; }
+}
