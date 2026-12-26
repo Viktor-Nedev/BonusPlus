@@ -14,7 +14,8 @@ h1 { font-size: clamp(1.7rem, 1.2rem + 1.9vw, 2.6rem); }
 h2 { font-size: clamp(1.25rem, 1.05rem + .8vw, 1.6rem); }
 h3 { font-size: 1.1rem; }
 p { text-wrap: pretty; }
-a { font-weight: 700; text-underline-offset: .18em; text-decoration-thickness: 2px; }
+a { color: var(--ink); font-weight: 700; text-underline-offset: .18em; text-decoration-thickness: 2px; }
+a:hover { color: var(--poppy-dark); }
 :focus-visible { outline: 3px solid var(--amber); outline-offset: 3px; box-shadow: none; }
 
 .icon { width: 1.35em; height: 1.35em; flex: none; vertical-align: -.3em; }
@@ -91,7 +92,7 @@ a { font-weight: 700; text-underline-offset: .18em; text-decoration-thickness: 2
 .topbar {
     position: relative; display: flex; align-items: center; justify-content: flex-end; gap: .75rem 1.25rem; flex-wrap: wrap;
     padding: .6rem clamp(1rem, 3vw, 2.5rem) 2.9rem;
-    background: linear-gradient(var(--honey) 0 0) no-repeat 0 0 / 100% calc(100% - 2.4rem), url("../img/drips.svg") repeat-x 0 100% / 480px 64px;
+    background: linear-gradient(var(--honey) 0 0) no-repeat 0 0 / 100% calc(100% - 2.4rem), url("../img/drips.svg") repeat-x 0 calc(100% + 1px) / 480px 64px;
 }
 .topbar__who { display: inline-flex; align-items: center; gap: .5rem; color: var(--ink); text-decoration: none; font: 700 1.05rem/1.1 var(--font-label); }
 .topbar__who:hover { color: var(--ink); text-decoration: underline; }
@@ -164,8 +165,9 @@ form > .field-hint { margin: -.3rem 0 1.1rem; }
 .honey-table th a { display: inline-flex; align-items: center; gap: .25rem; color: inherit; text-decoration: none; }
 .honey-table th a:hover { text-decoration: underline; }
 .honey-table th .icon { width: 1em; height: 1em; }
-.row-actions { display: flex; justify-content: flex-end; gap: .35rem; }
-.icon-btn { display: inline-grid; place-items: center; width: 40px; height: 40px; border: 2px solid transparent; border-radius: 3px; background: none; color: var(--ink); }
+.row-actions { text-align: right; white-space: nowrap; }
+.row-actions > * { display: inline-block; }
+.icon-btn, .row-actions > .icon-btn { display: inline-grid; place-items: center; width: 40px; height: 40px; border: 2px solid transparent; border-radius: 3px; background: none; color: var(--ink); }
 .icon-btn:hover { border-color: var(--ink); background: var(--honey); color: var(--ink); }
 .icon-btn--danger:hover { background: #EE8B79; }
 .icon-btn .icon { width: 22px; height: 22px; }
@@ -179,7 +181,7 @@ form > .field-hint { margin: -.3rem 0 1.1rem; }
 .pager .form-select { width: auto; min-height: 44px; }
 
 /* ===== Точки: капка мед за плюс, пушек за минус ===== */
-.points { display: inline-flex; align-items: center; gap: .3rem; font: 800 1.15rem/1 var(--font-label); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.points { display: inline-flex; align-items: center; gap: .35rem; vertical-align: middle; font: 800 1.15rem/1 var(--font-label); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .points::before { content: ""; width: 14px; height: 14px; border: 2px solid var(--ink); }
 .points--plus { color: #7A4300; }
 .points--plus::before { background: var(--honey); border-radius: 0 55% 55% 55%; rotate: 45deg; }

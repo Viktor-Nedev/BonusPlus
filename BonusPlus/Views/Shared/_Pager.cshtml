@@ -1,0 +1,45 @@
+@model BonusPlus.Common.BaseModels.BaseTableViewModel
+@{
+    // Запазва избраните филтри и сортиране при смяна на страницата.
+    var filters = Context.Request.Query
+        .Where(q => !q.Key.Equals("PageNumber", StringComparison.OrdinalIgnoreCase))
+        .ToDictionary(q => q.Key, q => q.Value.ToString());
+
+    int first = Math.Max(1, Model.PageNumber - 2);
+    int last = Math.Min(Model.TotalPages, Model.PageNumber + 2);
+}
+<div class="pager">
+    <form method="get" asp-action="Index">
+        @foreach (var filter in filters.Where(f => !f.Key.Equals("RecordsPerPage", StringComparison.OrdinalIgnoreCase)))
+        {
+            <input type="hidden" name="@filter.Key" value="@filter.Value" />
+        }
+        <label for="RecordsPerPage">Записи на страница</label>
+        <select asp-for="RecordsPerPage" asp-items="BonusPlus.Common.BaseModels.BaseTableViewModel.RecordsPerPageOptions" class="form-select" data-autosubmit></select>
+        <noscript><button type="submit" class="btn-wax">Приложи</button></noscript>
+    </form>
+
+    <nav aria-label="Страници">
+        <ul>
+            <li>
+                <a class="cell @(Model.HasPreviousPage ? "" : "is-off")" asp-action="Index" asp-all-route-data="filters" asp-route-PageNumber="@(Model.PageNumber - 1)"
+                   aria-label="Предишна страница" aria-disabled="@(Model.HasPreviousPage ? null : "true")" tabindex="@(Model.HasPreviousPage ? null : "-1")">
+                    <svg class="icon" aria-hidden="true"><use href="/img/icons.svg#arrow-left"></use></svg>
+                </a>
+            </li>
+            @for (int i = first; i <= last; i++)
+            {
+                <li>
+                    <a class="cell" asp-action="Index" asp-all-route-data="filters" asp-route-PageNumber="@i"
+                       aria-label="Страница @i" aria-current="@(i == Model.PageNumber ? "page" : null)">@i</a>
+                </li>
+            }
+            <li>
+                <a class="cell @(Model.HasNextPage ? "" : "is-off")" asp-action="Index" asp-all-route-data="filters" asp-route-PageNumber="@(Model.PageNumber + 1)"
+                   aria-label="Следваща страница" aria-disabled="@(Model.HasNextPage ? null : "true")" tabindex="@(Model.HasNextPage ? null : "-1")">
+                    <svg class="icon" aria-hidden="true"><use href="/img/icons.svg#arrow-right"></use></svg>
+                </a>
+            </li>
+        </ul>
+    </nav>
+</div>

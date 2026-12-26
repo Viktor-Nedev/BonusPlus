@@ -1,0 +1,46 @@
+@using Microsoft.AspNetCore.Identity
+@model BonusPlus.ViewModels.User.PersonViewModel
+@inject UserManager<ApplicationUser> UserManager
+@{
+    ViewData["Title"] = "Моят профил";
+    ApplicationUser user = (await UserManager.GetUserAsync(User))!;
+}
+
+<div class="page-head on-dark">
+    <div>
+        <h1>Моят профил</h1>
+        <p>@user.Email, отдел „@user.Department.GetDisplayName()“. Имейлът, ролята и отделът се сменят от администратора.</p>
+    </div>
+    <div class="page-head__actions">
+        <a asp-action="ChangePassword" class="btn-wax"><svg class="icon" aria-hidden="true"><use href="/img/icons.svg#lock"></use></svg>Смяна на парола</a>
+    </div>
+</div>
+
+<section class="label-card form-card">
+    <form asp-action="Index" method="post">
+        <div class="form-grid">
+            <div class="field">
+                <label asp-for="FirstName"></label>
+                <input asp-for="FirstName" class="form-control" autocomplete="given-name" />
+                <span asp-validation-for="FirstName" class="field-error"></span>
+            </div>
+            <div class="field">
+                <label asp-for="LastName"></label>
+                <input asp-for="LastName" class="form-control" autocomplete="family-name" />
+                <span asp-validation-for="LastName" class="field-error"></span>
+            </div>
+            <div class="field field--full">
+                <label asp-for="PhoneNumber"></label>
+                <input asp-for="PhoneNumber" type="tel" class="form-control" autocomplete="tel" />
+                <span asp-validation-for="PhoneNumber" class="field-error"></span>
+            </div>
+        </div>
+        <div class="form-actions">
+            <button type="submit" class="btn-honey">Запази промените</button>
+        </div>
+    </form>
+</section>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

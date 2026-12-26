@@ -1,0 +1,105 @@
+@model BonusPlus.ViewModels.User.UserTableViewModel
+@{
+    ViewData["Title"] = "Потребители";
+}
+
+<div class="page-head on-dark">
+    <div>
+        <h1>Хората в кошера</h1>
+        <p>Новите регистрации са най-отгоре и чакат да ги активирате.</p>
+    </div>
+    <div class="page-head__actions">
+        <a asp-action="Create" class="btn-honey"><svg class="icon" aria-hidden="true"><use href="/img/icons.svg#plus"></use></svg>Добави потребител</a>
+    </div>
+</div>
+
+<form method="get" asp-action="Index" class="filter-bar on-dark">
+    <div>
+        <label asp-for="Search"></label>
+        <input asp-for="Search" type="search" class="form-control" />
+    </div>
+    <div>
+        <label asp-for="Role"></label>
+        <select asp-for="Role" asp-items="DropdownHelper.GetRoleList()" class="form-select">
+            <option value="">Всички роли</option>
+        </select>
+    </div>
+    <div>
+        <label asp-for="Department"></label>
+        <select asp-for="Department" asp-items="EnumHelper.GetList<Department>()" class="form-select">
+            <option value="">Всички отдели</option>
+        </select>
+    </div>
+    <div>
+        <label asp-for="IsActive"></label>
+        <select name="IsActive" id="IsActive" class="form-select">
+            <option value="">Всички</option>
+            @foreach (var item in DropdownHelper.GetActiveStateList())
+            {
+                <option value="@item.Value" selected="@(item.Value == Model.IsActive?.ToString().ToLower())">@item.Text</option>
+            }
+        </select>
+    </div>
+    <div class="filter-bar__buttons">
+        <button type="submit" class="btn-honey">Търси</button>
+        <a asp-action="Index" class="btn-wax">Изчисти</a>
+    </div>
+</form>
+
+<section class="label-card">
+    <div class="table-info">
+        <span>Намерени: @Model.RecordsTotal</span>
+        <span>Страница @Model.PageNumber от @Model.TotalPages</span>
+    </div>
+
+    @if (Model.Data.Count == 0)
+    {
+        <partial name="_Empty" model="@("Няма потребители, които отговарят на търсенето.")" />
+    }
+    else
+    {
+        <div class="table-wrap">
+            <table class="honey-table">
+                <thead>
+                    <tr>
+                        <th>Име</th>
+                        <th>Имейл</th>
+                        <th>Телефон</th>
+                        <th>Роля</th>
+                        <th>Отдел</th>
+                        <th>Състояние</th>
+                        <th><span class="visually-hidden">Действия</span></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var user in Model.Data)
+                    {
+                        <tr>
+                            <td data-label="Име"><strong>@user.FullName</strong></td>
+                            <td data-label="Имейл">@user.Email</td>
+                            <td data-label="Телефон"><span class="num">@user.PhoneNumber</span></td>
+                            <td data-label="Роля">@user.Role</td>
+                            <td data-label="Отдел">@user.Department.GetDisplayName()</td>
+                            <td data-label="Състояние">
+                                <span class="tag @(user.IsActive ? "tag--approved" : "tag--off")">@(user.IsActive ? "Активен" : "Неактивен")</span>
+                            </td>
+                            <td class="row-actions">
+                                @if (!user.IsActive)
+                                {
+                                    <form method="post" asp-action="Activate" asp-route-id="@user.Id">
+                                        <button type="submit" class="icon-btn" title="Активиране" aria-label="Активиране на @user.FullName"><svg class="icon" aria-hidden="true"><use href="/img/icons.svg#check"></use></svg></button>
+                                    </form>
+                                }
+                                <a asp-action="Update" asp-route-id="@user.Id" class="icon-btn" title="Редактиране" aria-label="Редактиране на @user.FullName"><svg class="icon" aria-hidden="true"><use href="/img/icons.svg#edit"></use></svg></a>
+                                <form method="post" asp-action="Delete" asp-route-id="@user.Id" data-confirm="Наистина ли искате да изтриете @user.FullName?">
+                                    <button type="submit" class="icon-btn icon-btn--danger" title="Изтриване" aria-label="Изтриване на @user.FullName"><svg class="icon" aria-hidden="true"><use href="/img/icons.svg#trash"></use></svg></button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        <partial name="_Pager" model="Model" />
+    }
+</section>

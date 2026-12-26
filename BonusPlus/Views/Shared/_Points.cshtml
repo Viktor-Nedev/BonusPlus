@@ -1,0 +1,3 @@
+@model int
+@* Капка мед за положителни точки и пушек за отрицателни. *@
+<span class="points @(Model < 0 ? "points--minus" : "points--plus")">@(Model < 0 ? $"−{-Model}" : $"+{Model}")</span>
