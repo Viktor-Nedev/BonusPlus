@@ -1,0 +1,36 @@
+@model BonusPlus.ViewModels.EventType.EventTypeViewModel
+@{
+    bool isUpdate = Model.Id != null;
+}
+
+<div class="page-head"><h1>@ViewData["Title"]</h1></div>
+
+<section class="label-card form-card">
+    <form asp-action="@(isUpdate ? "Update" : "Create")" method="post">
+        <input type="hidden" asp-for="Id" />
+
+        <div class="field">
+            <label asp-for="Name"></label>
+            <input asp-for="Name" class="form-control" />
+            <span asp-validation-for="Name" class="field-error"></span>
+        </div>
+        <div class="field">
+            <label asp-for="Points"></label>
+            <input asp-for="Points" type="number" step="1" class="form-control" aria-describedby="points-hint" />
+            <span asp-validation-for="Points" class="field-error"></span>
+            <p class="field-hint" id="points-hint">
+                Положително число за добро събитие, отрицателно за лошо.
+                @(isUpdate ? "Промяната важи за новите събития. Вече записаните пазят старите си точки." : "")
+            </p>
+        </div>
+        <div class="field form-check">
+            <input asp-for="IsActive" class="form-check-input" />
+            <label asp-for="IsActive" class="form-check-label"></label>
+        </div>
+
+        <div class="form-actions">
+            <button type="submit" class="btn-honey">@(isUpdate ? "Запази промените" : "Добави")</button>
+            <a asp-action="Index" class="btn-wax">Към списъка</a>
+        </div>
+    </form>
+</section>
