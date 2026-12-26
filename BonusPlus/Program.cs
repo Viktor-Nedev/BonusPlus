@@ -51,6 +51,7 @@ namespace BonusPlus
                 options.AccessDeniedPath = "/Home/AccessDenied";
             });
 
+            builder.Services.AddScoped<BonusService>();
             builder.Services.AddRazorPages();
 
             var app = builder.Build();
