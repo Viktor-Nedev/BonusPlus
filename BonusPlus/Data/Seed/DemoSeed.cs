@@ -16,11 +16,65 @@ namespace BonusPlus.Data.Seed
             var context = serviceProvider.GetRequiredService<ApplicationDbContext>();
             var userManager = serviceProvider.GetRequiredService<UserManager<ApplicationUser>>();
 
-            if (context.Users.Any())
+            if (!context.Users.Any())
+                await AddDemoData(context, userManager);
+
+            await AddTestAccounts(context, userManager);
+        }
+
+        // По един лесен за запомняне акаунт за всяка роля. Проверява се при всяко стартиране
+        // и ако някой липсва, се създава отново. Останалите данни не се променят.
+        private static async Task AddTestAccounts(ApplicationDbContext context, UserManager<ApplicationUser> userManager)
+        {
+            if (await userManager.FindByEmailAsync(GetEmail("admin")) == null)
+                await CreateUser(userManager, "admin", "Калина", "Медарова", Department.Administration, RoleNames.Administrator);
+
+            ApplicationUser? manager = await userManager.FindByEmailAsync(GetEmail("manager"));
+            if (manager == null)
+                manager = await CreateUser(userManager, "manager", "Мартин", "Тестов", Department.Sales, RoleNames.Manager);
+
+            if (await userManager.FindByEmailAsync(GetEmail("employee")) == null)
+            {
+                var employee = await CreateUser(userManager, "employee", "Мила", "Тестова", Department.Sales, RoleNames.Employee);
+                AddExampleBonus(context, manager, employee);
+            }
+        }
+
+        // Примерът от заданието: 90% изпълнение, 12 точки и база 1000 лв. дават бонус 1020 лв.
+        private static void AddExampleBonus(ApplicationDbContext context, ApplicationUser manager, ApplicationUser employee)
+        {
+            int lastYear = DateTime.Today.Year - 1;
+
+            AddExampleEvent(context, manager, employee, "Похвала от клиент", 1, new DateTime(lastYear, 3, 14));
+            AddExampleEvent(context, manager, employee, "Извънреден труд (за час)", 2, new DateTime(lastYear, 6, 20));
+            AddExampleEvent(context, manager, employee, "Помощ на колега", 1, new DateTime(lastYear, 10, 8));
+            context.SaveChanges();
+
+            AddBonus(context, new BonusService(context), employee, lastYear, 180000, BonusStatus.Calculated);
+            context.SaveChanges();
+        }
+
+        private static void AddExampleEvent(ApplicationDbContext context, ApplicationUser manager, ApplicationUser employee,
+            string eventTypeName, int quantity, DateTime date)
+        {
+            // Администраторът може да е преименувал или изтрил вида събитие.
+            EventType? eventType = context.EventTypes.FirstOrDefault(t => t.Name == eventTypeName);
+            if (eventType == null)
                 return;
 
-            await CreateUser(userManager, "admin", "Калина", "Медарова", Department.Administration, RoleNames.Administrator);
+            context.WorkEvents.Add(new WorkEvent
+            {
+                EmployeeId = employee.Id,
+                EventTypeId = eventType.Id,
+                CreatedById = manager.Id,
+                Date = date,
+                Quantity = quantity,
+                TotalPoints = eventType.Points * quantity,
+            });
+        }
 
+        private static async Task AddDemoData(ApplicationDbContext context, UserManager<ApplicationUser> userManager)
+        {
             var salesManager = await CreateUser(userManager, "prodajbi", "Борис", "Липов", Department.Sales, RoleNames.Manager);
             var supportManager = await CreateUser(userManager, "poddrajka", "Ралица", "Акациева", Department.Support, RoleNames.Manager);
             var warehouseManager = await CreateUser(userManager, "sklad", "Стоян", "Кошеров", Department.Warehouse, RoleNames.Manager);
@@ -71,10 +125,15 @@ namespace BonusPlus.Data.Seed
             context.SaveChanges();
         }
 
+        private static string GetEmail(string emailName)
+        {
+            return $"{emailName}@bonusplus.local";
+        }
+
         private static async Task<ApplicationUser> CreateUser(UserManager<ApplicationUser> userManager, string emailName,
             string firstName, string lastName, Department department, string role, bool isActive = true)
         {
-            string email = $"{emailName}@bonusplus.local";
+            string email = GetEmail(emailName);
             var user = new ApplicationUser
             {
                 UserName = email,

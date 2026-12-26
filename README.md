@@ -58,13 +58,24 @@ dotnet run --project BonusPlus --launch-profile http
 
 Връзката е в `BonusPlus/appsettings.json`, ключ `ConnectionStrings:DefaultConnection`. За друг SQL Server сменете частта `Server=...`.
 
-### Примерни профили
+### Тестови акаунти
 
-Създават се само в режим Development. Паролата за всички е `Kosher2026`.
+По един за всяка роля. Паролата за всички е `Kosher2026`.
+
+| Роля | Имейл | Какво да пробвате |
+|---|---|---|
+| Администратор | admin@bonusplus.local | потребители, видове събития, бонуси, справки |
+| Мениджър | manager@bonusplus.local | събитията на отдел „Продажби“ |
+| Служител | employee@bonusplus.local | бонус с примера от заданието (1020 лв.) |
+
+Създават се само в режим Development. Ако някой от трите липсва, се създава отново при следващото стартиране.
+
+### Други примерни профили
+
+Със същата парола, за да има данни в списъците и справките:
 
 | Роля | Имейл |
 |---|---|
-| Администратор | admin@bonusplus.local |
 | Мениджър „Продажби“ | prodajbi@bonusplus.local |
 | Мениджър „Поддръжка“ | poddrajka@bonusplus.local |
 | Мениджър „Склад“ | sklad@bonusplus.local |
