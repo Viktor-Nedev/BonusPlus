@@ -16,19 +16,22 @@
         items.Add(("Report", "Index", "chart", "Справки"));
     }
     items.Add(("Home", "Help", "help", "Помощ"));
+
+    // Номерът на текущата страница в менюто или -1, ако я няма там. По него медът на границата знае докъде да стигне.
+    int current = items.FindIndex(i => i.Controller == currentController && (i.Controller != "Home" || i.Action == currentAction));
 }
-<aside class="comb-nav" id="comb-nav">
+<aside class="comb-nav" id="comb-nav" style="--current: @current">
     <a class="brand" asp-area="" asp-controller="Home" asp-action="Index"><img src="~/img/favicon.svg" alt="" />БонусПлюс</a>
     <button type="button" class="nav-close" id="nav-close" aria-label="Затвори менюто">
         <svg class="icon" aria-hidden="true"><use href="/img/icons.svg#close"></use></svg>
     </button>
     <nav aria-label="Основно меню">
         <ul class="comb">
-            @foreach (var item in items)
+            @for (int i = 0; i < items.Count; i++)
             {
-                bool isCurrent = item.Controller == currentController && (item.Controller != "Home" || item.Action == currentAction);
+                var item = items[i];
                 <li>
-                    <a class="cell" asp-area="" asp-controller="@item.Controller" asp-action="@item.Action" aria-current="@(isCurrent ? "page" : null)">
+                    <a class="cell" asp-area="" asp-controller="@item.Controller" asp-action="@item.Action" aria-current="@(i == current ? "page" : null)">
                         <svg class="icon" aria-hidden="true"><use href="/img/icons.svg#@item.Icon"></use></svg>
                         @item.Text
                     </a>

@@ -74,9 +74,11 @@
                 <tbody>
                     @foreach (var user in Model.Data)
                     {
+                        // Дългият имейл може да се пренесе на нов ред преди знака @.
+                        int at = Math.Max(user.Email.IndexOf('@'), 0);
                         <tr>
                             <td data-label="Име"><strong>@user.FullName</strong></td>
-                            <td data-label="Имейл">@user.Email</td>
+                            <td data-label="Имейл"><span>@user.Email[..at]<wbr />@user.Email[at..]</span></td>
                             <td class="extra" data-label="Телефон"><span class="num">@user.PhoneNumber</span></td>
                             <td data-label="Роля">@user.Role</td>
                             <td data-label="Отдел">@user.Department.GetDisplayName()</td>

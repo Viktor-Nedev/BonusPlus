@@ -58,7 +58,7 @@ a:hover { color: var(--poppy-dark); }
 .label-card::before { content: ""; position: absolute; right: 34px; top: -13px; width: 150px; height: 40px; background: url("../img/card-drip.svg") 0 0 / 100% auto no-repeat; pointer-events: none; }
 
 /* ===== Каркас за влезли потребители ===== */
-.shell { display: grid; grid-template-columns: 188px minmax(0, 1fr); min-height: 100vh; }
+.shell { display: grid; grid-template-columns: 226px minmax(0, 1fr); min-height: 100vh; }
 .comb-nav { position: sticky; top: 0; height: 100vh; padding: 1rem 0 1rem 1.25rem; overflow-y: auto; scrollbar-width: none; z-index: 20; }
 
 .brand { display: inline-flex; align-items: center; gap: .5rem; font: 400 1.05rem/1 var(--font-display); color: var(--wax); text-decoration: none; }
@@ -87,6 +87,25 @@ a:hover { color: var(--poppy-dark); }
     position: relative; display: flex; align-items: center; justify-content: flex-end; gap: .75rem 1.25rem; flex-wrap: wrap;
     padding: .6rem clamp(1rem, 3vw, 2.5rem) 58px;
     background: linear-gradient(var(--honey) 0 0) no-repeat 0 0 / 100% calc(100% - 50px), url("../img/drips.svg") repeat-x 0 calc(100% + 4px) / 480px 70px;
+}
+/* Границата между менюто и страницата: греда, по която медът се стича до текущата килийка.
+   --current идва от _CombNav, а при посочване на друга килийка медът тръгва към нея. */
+@media (min-width: 992px) {
+    .comb-nav { --stop: var(--current); background: url("../img/rail.svg") right 0 / 48px 332px repeat-y local, url("../img/planks.svg") 0 0 / 192px 360px local; }
+    .comb-nav::after {
+        content: ""; position: absolute; top: 0; right: 0; width: 48px; height: calc(156px + var(--stop) * 83px); padding-bottom: 65px;
+        background: url("../img/rail-drop.svg") bottom / 48px 66px no-repeat border-box, url("../img/rail-honey.svg") bottom / 48px 166px repeat-y content-box;
+        transition: height .7s var(--ease); pointer-events: none;
+    }
+    .comb-nav:has(li:nth-child(1) .cell:is(:hover, :focus-visible)) { --stop: 0; }
+    .comb-nav:has(li:nth-child(2) .cell:is(:hover, :focus-visible)) { --stop: 1; }
+    .comb-nav:has(li:nth-child(3) .cell:is(:hover, :focus-visible)) { --stop: 2; }
+    .comb-nav:has(li:nth-child(4) .cell:is(:hover, :focus-visible)) { --stop: 3; }
+    .comb-nav:has(li:nth-child(5) .cell:is(:hover, :focus-visible)) { --stop: 4; }
+    .comb-nav:has(li:nth-child(6) .cell:is(:hover, :focus-visible)) { --stop: 5; }
+    .comb-nav:has(li:nth-child(7) .cell:is(:hover, :focus-visible)) { --stop: 6; }
+    /* Горната лента минава под гредата, за да няма процеп между тях. */
+    .topbar { margin-left: -12px; }
 }
 .topbar__who { display: inline-flex; align-items: center; gap: .5rem; color: var(--ink); text-decoration: none; font: 700 1.05rem/1.1 var(--font-label); }
 .topbar__who:hover { color: var(--ink); text-decoration: underline; }
