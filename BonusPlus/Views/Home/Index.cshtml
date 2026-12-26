@@ -3,7 +3,7 @@
 @model List<EventType>
 @{
     ViewData["Title"] = "Ясни бонуси за добра работа";
-    ViewData["GuestBarClass"] = "guest-bar--home";
+    ViewData["GuestBarClass"] = "guest-bar--dark";
 }
 
 @section Styles {
@@ -26,7 +26,7 @@
     </div>
 
     <div class="meadow__text">
-        <h1 aria-label="БонусПлюс">@foreach (char letter in "БонусПлюс") {<span aria-hidden="true" data-letter="@letter">@letter</span>}</h1>
+        <h1 aria-label="БонусПлюс">@foreach (char letter in "БонусПлюс") {<span aria-hidden="true">@letter</span>}</h1>
         <div class="sign on-dark">
             <p class="sign__lead">Всяка добра постъпка е капка мед.</p>
             <p>В края на годината бурканът показва колко е бонусът и защо.</p>

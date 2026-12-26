@@ -102,10 +102,9 @@ a:hover { color: var(--poppy-dark); }
 /* ===== Каркас за гости ===== */
 .guest-bar { position: absolute; inset: 0 0 auto; z-index: 30; display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 1rem clamp(1rem, 4vw, 3rem); }
 .guest-bar nav { display: flex; gap: .85rem; align-items: center; }
-.guest-bar--dark .brand { color: var(--ink); }
-/* В началната страница името е голямо заглавие, затова не се повтаря горе. */
-.guest-bar--home { justify-content: flex-end; }
-.guest-bar--home .brand { display: none; }
+/* Върху илюстрация логото стои на собствена плочка, за да се чете и пред кулите. */
+.guest-bar--dark .brand { min-height: 50px; padding: .3rem 1.1rem .55rem .7rem; border: var(--line); border-radius: 18px 20px 17px 21px; background: linear-gradient(to top, var(--wax-dark) 0 7px, var(--wax) 7px); box-shadow: 0 4px 0 var(--ink); color: var(--ink); transition: transform .18s var(--ease); }
+.guest-bar--dark .brand:hover { color: var(--ink); transform: translateY(-3px); }
 
 /* ===== Съобщения ===== */
 .notice { display: flex; align-items: center; gap: .7rem; margin: 0 0 1.25rem; padding: .75rem 1.1rem; background: var(--wax); border: var(--line); border-left: 16px solid var(--green); border-radius: 18px; color: var(--ink); font-weight: 700; animation: notice-in .5s var(--ease); }
@@ -355,5 +354,6 @@ form > .field-hint { margin: -.3rem 0 1.1rem; }
     .topbar { flex-wrap: nowrap; gap: .6rem; }
     .topbar form span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
     .guest-bar .brand { font-size: 0; gap: 0; }
+    .guest-bar--dark .brand { padding-inline: .55rem; }
     .guest-bar .btn-honey, .guest-bar .btn-wax { padding-inline: 1rem; }
 }
