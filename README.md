@@ -108,4 +108,4 @@ Unit тестовете проверяват формулата, включит�
 - [Bootstrap](https://getbootstrap.com/), [jQuery](https://jquery.com/) и [jQuery Validation](https://jqueryvalidation.org/): лиценз MIT
 - [GSAP](https://gsap.com/): безплатен стандартен лиценз; [Lenis](https://github.com/darkroomengineering/lenis): лиценз MIT
 - Шрифтове Dela Gothic One, Sofia Sans и Sofia Sans Condensed от [Google Fonts](https://fonts.google.com/): лиценз SIL Open Font License
-- Илюстрации: собствени SVG рисунки, направени за проекта
+- Илюстрации: SVG изображения, направени специално за този проект
