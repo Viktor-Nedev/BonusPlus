@@ -1,0 +1,103 @@
+@using System.Globalization
+@model BonusPlus.ViewModels.Report.ReportViewModel
+@{
+    ViewData["Title"] = "Справки";
+}
+
+<div class="page-head on-dark">
+    <div>
+        <h1>@ViewData["Title"]</h1>
+        <p>Без отхвърлените бонуси, защото те не се изплащат.</p>
+    </div>
+    <form method="get" asp-action="Index" class="year-form">
+        <label asp-for="Year"></label>
+        <select asp-for="Year" asp-items="DropdownHelper.GetYearList()" class="form-select" data-autosubmit></select>
+        <noscript><button type="submit" class="btn-honey">Покажи</button></noscript>
+    </form>
+</div>
+
+@if (Model.Ranking.Count == 0)
+{
+    <section class="label-card">
+        <partial name="_Empty" model="@($"Няма бонуси за {Model.Year} г.")" />
+    </section>
+}
+else
+{
+    <section class="label-card report">
+        <div class="table-info">
+            <h2>Бонуси по отдели за @Model.Year г.</h2>
+            <span>Общо: @Model.Total.ToLeva() (@Model.Total.ToEuroText())</span>
+        </div>
+        <div class="report__grid">
+            @* Височината на меда е спрямо отдела с най-голяма сума. Точните числа са и в таблицата. *@
+            <ul class="jars" aria-hidden="true">
+                @foreach (var department in Model.Departments)
+                {
+                    decimal level = Model.LargestTotal == 0 ? 0 : department.Total / Model.LargestTotal;
+                    <li class="jars__item" title="@department.Department.GetDisplayName(): @department.Total.ToLeva(), брой бонуси: @department.BonusesCount">
+                        <span class="jars__value">@department.Total.ToLeva()</span>
+                        <span class="jars__glass"><span class="jars__honey" style="height: @((level * 100).ToString("0.#", CultureInfo.InvariantCulture))%"></span></span>
+                        <span class="jars__name">@department.Department.GetDisplayName()</span>
+                    </li>
+                }
+            </ul>
+            <div class="table-wrap">
+                <table class="honey-table">
+                    <thead>
+                        <tr>
+                            <th>Отдел</th>
+                            <th class="end">Брой</th>
+                            <th class="end">Общо</th>
+                            <th class="end">В евро</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var department in Model.Departments)
+                        {
+                            <tr>
+                                <td data-label="Отдел"><strong>@department.Department.GetDisplayName()</strong></td>
+                                <td data-label="Брой" class="end"><span class="num">@department.BonusesCount</span></td>
+                                <td data-label="Общо" class="end"><span class="num">@department.Total.ToLeva()</span></td>
+                                <td data-label="В евро" class="end"><span class="num">@department.Total.ToEuroText()</span></td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+
+    <section class="label-card">
+        <h2>Класация на служителите</h2>
+        <div class="table-wrap">
+            <table class="honey-table ranking">
+                <thead>
+                    <tr>
+                        <th>Място</th>
+                        <th>Служител</th>
+                        <th>Отдел</th>
+                        <th>Изпълнение</th>
+                        <th>Точки</th>
+                        <th class="end">Бонус</th>
+                        <th>Статус</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var row in Model.Ranking)
+                    {
+                        <tr>
+                            <td data-label="Място"><span class="medal medal--@row.Position">@row.Position</span></td>
+                            <td data-label="Служител"><a asp-controller="AnnualBonus" asp-action="Details" asp-route-id="@row.Bonus.Id">@row.Bonus.Employee.FullName</a></td>
+                            <td data-label="Отдел">@row.Bonus.Employee.Department.GetDisplayName()</td>
+                            <td data-label="Изпълнение"><span class="num">@row.Bonus.CompletionPercent.ToPercent()</span></td>
+                            <td data-label="Точки"><partial name="_Points" model="row.Bonus.BehaviorPoints" /></td>
+                            <td data-label="Бонус" class="end"><span class="num money">@row.Bonus.BonusAmount.ToLeva()<small>@row.Bonus.BonusAmount.ToEuroText()</small></span></td>
+                            <td data-label="Статус"><partial name="_Status" model="row.Bonus.Status" /></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </section>
+}
