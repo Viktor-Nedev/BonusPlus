@@ -63,6 +63,7 @@ namespace BonusPlus
                 // Създава базата или прилага новите миграции.
                 services.GetRequiredService<ApplicationDbContext>().Database.Migrate();
                 await RoleSeed.InitializeAsync(services);
+                await AdminSeed.InitializeAsync(services);
 
                 if (app.Environment.IsDevelopment())
                     await DemoSeed.InitializeAsync(services);

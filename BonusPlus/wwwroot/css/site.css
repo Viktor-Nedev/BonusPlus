@@ -49,7 +49,7 @@ a:hover { color: var(--poppy-dark); }
 .on-dark .btn-honey::before { translate: 0 0; }
 .on-dark .btn-honey:hover::before { background: var(--wax); }
 .on-dark .btn-wax { color: var(--wax); }
-.on-dark .btn-wax::before { background: var(--wood-dark); translate: 0 0; }
+.on-dark .btn-wax::before { background: var(--wood-dark); translate: 0 0; inset: 1px; }
 .on-dark .btn-wax:hover::before { background: var(--wood); }
 
 /* Светъл контур, за да се виждат тъмните линии на рисунките върху тъмен фон. */
@@ -146,6 +146,10 @@ form > .field-hint { margin: -.3rem 0 1.1rem; }
 .field--full { grid-column: 1 / -1; }
 .form-actions { display: flex; gap: 1rem; flex-wrap: wrap; margin-top: .5rem; padding-bottom: 5px; }
 .form-card { max-width: 760px; }
+/* На широк екран до формата каца пчела. */
+@media (min-width: 1400px) {
+    .form-card::after { content: ""; position: absolute; left: calc(100% + 80px); bottom: 10px; width: 230px; height: 230px; background: url("../img/bee-worker.svg") center / contain no-repeat; filter: drop-shadow(2px 0 0 var(--wax)) drop-shadow(-2px 0 0 var(--wax)) drop-shadow(0 2px 0 var(--wax)) drop-shadow(0 -2px 0 var(--wax)); animation: hover-bee 5s ease-in-out infinite; pointer-events: none; }
+}
 
 /* ===== Филтри ===== */
 .filter-bar { display: flex; flex-wrap: wrap; align-items: flex-end; gap: .85rem 1rem; margin-bottom: 1.25rem; color: var(--wax); }
@@ -311,6 +315,9 @@ form > .field-hint { margin: -.3rem 0 1.1rem; }
     .help__statuses > div { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 479.98px) {
+    /* „Изход“ остава само като икона; текстът се чете от екранните четци. */
+    .topbar { flex-wrap: nowrap; gap: .6rem; }
+    .topbar form span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
     .guest-bar .brand { font-size: 0; gap: 0; }
     .guest-bar .btn-honey, .guest-bar .btn-wax { padding-inline: 1rem; }
 }
